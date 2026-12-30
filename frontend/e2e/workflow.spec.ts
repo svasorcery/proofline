@@ -106,6 +106,7 @@ test('missing confirmation remains explicit and a blocked model response is corr
     .fill('Подтверждаю исправленный разбор с запросом недостающих доказательств.');
   await page.getByRole('button', { name: 'Подтвердить разбор', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Решение оператора', exact: true })).toBeVisible();
+  await expect(page.getByText(/Обращение изменилось после начала комментария/)).toHaveCount(0);
   await page.locator('button.evidence').first().click();
   await expect(page.getByTestId('source-text')).toBeVisible();
   await page.getByLabel('Версия разбора').selectOption(originalRun.proposal_revision_id!);

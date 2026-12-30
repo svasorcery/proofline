@@ -64,6 +64,7 @@ export function DecisionForm({
               },
               true,
             );
+            setDraft(null);
           } catch {
             setError(
               'Решение не подтверждено. Комментарий сохранён. Проверьте сообщение об ошибке и исход запроса.',

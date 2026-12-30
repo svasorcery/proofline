@@ -329,6 +329,7 @@ describe('DecisionForm', () => {
       },
       true,
     );
+    expect(screen.getByLabelText('Комментарий к решению')).toHaveValue('');
   });
 
   it('allows rejection with reason when blocking issues prevent approval', async () => {
@@ -356,6 +357,7 @@ describe('DecisionForm', () => {
       },
       true,
     );
+    expect(screen.getByLabelText('Комментарий к решению')).toHaveValue('');
   });
 
   it('preserves a comment across a version change and requires explicit acknowledgement', async () => {
