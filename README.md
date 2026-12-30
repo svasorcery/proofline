@@ -1,18 +1,16 @@
 # Proofline
 
-**По-русски о продукте:** [Proofline: на чём основан ответ](docs/product/proofline.ru.md) – иллюстрированный рассказ об операторе, источниках и проверке разбора; описывает конечный вид проекта. [Версия для чтения одним файлом](docs/product/proofline.ru.html).
+**Proofline helps travel support agents verify AI-generated case summaries.** Agents can trace a claim to the customer's message or a transaction record, correct the timeline and decide what evidence to request next.
 
-Proofline is a personal portfolio project for preparing an operator's review of a customer case: facts, source evidence, a timeline and specific missing confirmations. It does not authorise refunds, execute payments or send messages to customers.
+In the hotel demo, a guest agrees to move **only if the room is quiet and overlooks the courtyard**. The model lists both conditions but marks the offer as accepted. Proofline blocks approval and shows the guest's words alongside the disputed event.
 
-**Current status — Stage 4 live acceptance passed.** All six synthetic cases passed the quality rubric on one closed Groq Free test instance using GPT-OSS 20B. The replay-backed operator workflow is verified. Review facts and chronology beside their sources, correct a proposal as a new revision, and record an explicit human decision. PostgreSQL preserves source versions, analysis runs, validation checks and decision history. Opt-in OpenAI, DeepSeek, Groq and Anthropic adapters are covered by offline SDK/HTTP tests. See the [Stage 4 acceptance report](docs/live-acceptance-stage-4-v05-fact-2026-11-25.md), [earlier six-case series](docs/live-acceptance-stage-4-source-claims-2026-11-25.md) and [public demo review](docs/solution-review-2026-11-18.md).
-
-The default live policy is a v3.2 candidate with [offline verification](docs/v3.2-offline-verification-2026-11-16.md). Its [separate Responses trial](docs/live-acceptance-v3.2-2026-11-16.md) stopped on the first request with `json_validate_failed`, producing no card. A [two-request Groq Chat trial on 17 November](docs/live-acceptance-groq-chat-2026-11-17.md) returned two schema-valid cards. V02 retained a semantic error and V04 had insufficient event evidence.
-
-A [separate Qwen comparison](docs/live-acceptance-qwen-2026-11-17.md) used the same v3.2 instruction and schema for V02/V04. V02 handled the withdrawal uncertainty correctly but omitted a timeline event; V04 was blocked for duplicated facts, a nonliteral fragment and repeated snapshot lookup. Neither model passed the full quality criteria on these two cases.
+[Run the demo](#run-the-local-demo) · [Review the hotel case](#review-the-hotel-case) · [По-русски о продукте](docs/product/proofline.ru.md) · [Инструкция для оператора](docs/operator-ui.md)
 
 ## Run the local demo
 
-Start Docker with Linux containers and the Compose plugin. The first build downloads the pinned images and dependencies. A fresh checkout needs no API key, host Python or Node installation, local notes or external data. Run these commands from the repository root.
+You need **Docker with Linux containers and the Compose plugin**. The first build downloads the images and dependencies. You can run the demo without an API key or a local installation of Python or Node.js.
+
+Clone or unzip the repository, then run these commands from its root.
 
 ```sh
 docker compose -f infrastructure/compose.yml up -d --wait db
@@ -21,78 +19,55 @@ docker compose -f infrastructure/compose.yml run --rm app seed
 docker compose -f infrastructure/compose.yml up -d --wait app
 ```
 
-Open [the operator queue](http://127.0.0.1:8000). With a fresh database, six synthetic cases are prepared in the background using recorded Replay answers. Once preparation finishes, four cases await review and two require corrections. Live calls always require an explicit request.
+Open **[the case queue](http://127.0.0.1:8000/)**. The interface is in Russian. On a fresh database, six synthetic cases load in the background. Once ready, four await review and two need corrections (V02 and V04).
 
-1. Open V03 and select **Сверить документы** to compare the refund request with the bank statement.
-2. Open V02 and check the missing form submission against the receipt timestamp.
-3. Open V04 and correct the unsupported acceptance and repeated lookup. Review the new revision alongside the original before recording a decision.
+**Replay** uses recorded responses without contacting a model. Decisions stay local. The demo sends no messages and makes no bookings or payments.
 
-See the [operator guide](docs/operator-ui.md) for the follow-up and relocation flows. Re-running seed preserves existing edits. Set `AUTO_PREPARE_REPLAY=false` before starting the app for manual preparation. To stop the demo while keeping its history, run `docker compose -f infrastructure/compose.yml stop`.
+## Review the hotel case
 
-The built UI and API share one loopback origin; the application database has no host port. The demo has one local operator and one API process. No model credentials are required. [API documentation](http://127.0.0.1:8000/docs) remains available, and `python examples/replay_walkthrough.py` exercises the correction and review workflow through HTTP. See [API usage and boundaries](docs/api.md) before changing deployment or data.
+Open **[V04 · Переписка о корпусе](http://127.0.0.1:8000/cases/V04)** and select **К замечаниям и правкам** (review issues). The two findings appear beside the highlighted hotel correspondence. Approval is disabled.
+
+![The hotel case in Proofline. Two corrections on the left refer to the guest's highlighted conditions in the supplier log on the right.](docs/assets/review-v04.png)
+
+1. Select **Убрать ошибочное принятие**. This removes the false acceptance while keeping the record of when the hotel received the message.
+2. Select **Запросить ответ у гостя**. The log has already been checked. The revised draft asks the guest to forward the hotel's confirmation of both conditions for one room.
+3. Enter a reason in **Причина исправления**, for example *The hotel has yet to confirm both conditions.* Select **Сохранить новую версию**. Proofline checks the revision again.
+4. When **Блокирующих ошибок нет** (no blocking issues) appears, enter a comment in **Комментарий к решению** and select **Подтвердить разбор**. The review is now approved. The hotel still needs to confirm both conditions.
+
+Compare both versions in **Версия разбора** (review history). Re-running `seed` preserves your edits.
+
+### Two more cases to try
+
+- **[V03 · Refund](http://127.0.0.1:8000/cases/V03).** Select **Сверить документы** to see when the payment service submitted the request and when the bank credited the card.
+- **[V02 · Missing event](http://127.0.0.1:8000/cases/V02).** Select **К замечаниям и правкам**. The timeline shows receipt at 12:10:00 but omits the customer's submission at 12:09:55. Select **Добавить отправку в хронологию** to add it with the supporting quote.
+
+To stop the demo and retain its history, run `docker compose -f infrastructure/compose.yml stop`. To resume it, run `docker compose -f infrastructure/compose.yml start`.
+
+## How the review works
+
+| Responsibility | Implementation |
+| --- | --- |
+| The model extracts facts and flags gaps. | A [Pydantic contract](src/proofline/domain/assembly.py) defines the [structured response](contracts/assembly-output.schema.json). Each claim can cite several separate passages. |
+| The server checks the evidence. | [Python validators](src/proofline/validation/) locate exact quotes in the selected document versions, distinguish sending from receipt and flag contradictions. |
+| The agent checks meaning and completeness. | The [React and TypeScript workspace](frontend/src/CaseWorkspace.tsx) shows the original text, lets the agent revise a claim and requires an explicit decision. |
+| The system preserves history. | [FastAPI and PostgreSQL](docs/api.md) keep the input snapshot, model output, revisions, checks and decisions separate. A late result cannot overwrite a newer decision. |
+
+### Architecture decisions
+
+- [Why send all selected evidence in one request?](docs/adr/0001-full-context.md) The six-case comparison and the trade-off between fewer calls and fewer edits.
+- [Why does approval stay with the agent?](docs/adr/0002-human-approval.md) How a valid model response can still contain a contradiction.
+- [What happens if the evidence changes after approval?](docs/adr/0003-review-history.md) How revisions preserve past decisions and prevent late results from replacing them.
+
+## What the experiments showed
+
+In a [scripted comparison on six cases](docs/research/operator-study-v2.md), filling in a blank form took **160 actions**. Reviewing and correcting a draft prepared from all available documents took **33**. Both workflows opened the same 15 primary documents. The study did not measure human review time.
+
+A [separate live trial](docs/live-acceptance-stage-4-v05-fact-2026-11-25.md) passed the rubric on six synthetic cases with GPT-OSS 20B on Groq. This result applies to that test configuration. [Research notes](docs/research.md) cover the recorded baseline, harder cases and remaining errors.
 
 ## Develop and check
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run from the repository root:
-
-```sh
-uv sync --locked
-uv run --locked pytest -m "not postgres"
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked mypy src
-uv run --locked python -m proofline.schema --check contracts/assembly-output.schema.json
-```
-
-Python 3.12 is the local default; the package supports Python 3.12+. Dependencies are recorded in `uv.lock`. PostgreSQL integration and concurrency tests require the dedicated test database; [development instructions](docs/development.md) give the commands. Complete verification includes both pytest groups, the frozen baseline, frontend checks and the browser/Compose walkthrough.
-
-For frontend development, use Node 24.22.3 and the committed npm lockfile:
-
-```sh
-npm --prefix frontend ci
-npm --prefix frontend run format:check
-npm --prefix frontend run lint
-npm --prefix frontend run check:api
-npm --prefix frontend test
-npm --prefix frontend run build
-```
-
-The [CI workflow](.github/workflows/checks.yml) checks Python 3.12/3.14 on Linux and Windows, real PostgreSQL on Linux, frontend types and tests, and browser scenarios against the built application. These checks make no model calls.
-
-The public entry point is `validate_assembly(output, context)`. Shape errors raise Pydantic `ValidationError`; semantic inconsistencies return field-specific issues with machine codes and readable messages. Resolved fragments include the source version, SHA256 and Unicode code-point offsets. A result with no blocking issues is always `needs_operator_review`, never an approval. See the [runnable usage example](docs/validation.md).
-
-## Check the recorded baseline
-
-Run from the repository root with Python 3.12+; verified here on Python 3.14.6. No third-party packages, API keys, network access or Codex CLI are required.
-
-```sh
-python -B -X utf8 -m unittest discover -s evals/baselines/v3 -p "test_*.py"
-python -B -X utf8 evals/baselines/v3/verify.py
-```
-
-The suite includes the original 19 regressions and two relocation/integrity tests. The verifier checks exact artifact hashes, reference data, recorded inputs, outputs and scores. It reproduces **7/9 complete passes, 72 literal fragments and 13 correct requested fact values**. V02 retains its missing timeline event; V04 retains its contradiction and is blocked by a separate post-run guard. Successful checks still require operator review.
-
-These commands make no model calls and do not rewrite recorded results. The corrected v3.1 policy is **unmeasured**. All business data is synthetic; reference answers and reviews were AI-produced, with no independent human labelling or demonstrated ROI.
-
-## Repository map
-
-| Location | Purpose |
-| --- | --- |
-| [docs/spec.md](docs/spec.md) | Current implementation contract |
-| [docs/development.md](docs/development.md) | Working with the repository and the next milestone |
-| [docs/api.md](docs/api.md) | HTTP workflow, versions, conflicts and local configuration |
-| [docs/live-provider.md](docs/live-provider.md) | Opt-in live configuration, failure handling and acceptance results |
-| [docs/operator-ui.md](docs/operator-ui.md) | Operator workflow, demonstration stories and version history |
-| [docs/guest-demo.md](docs/guest-demo.md) | Closed guest workspaces with separate case copies and Replay history |
-| [docs/validation.md](docs/validation.md) | Library usage, validation boundaries and supported timestamp format |
-| [docs/research.md](docs/research.md) | Research decisions, evidence and limitations |
-| [contracts](contracts/) | Exported output schema |
-| [src/proofline](src/proofline/) | Typed library, transactional services and HTTP API |
-| [frontend](frontend/) | React/TypeScript UI, generated HTTP types and browser checks |
-| [tests](tests/) | Unit, PostgreSQL, HTTP and concurrency checks |
-| [infrastructure](infrastructure/) | Pinned container images and local Compose paths |
-| [fixtures](fixtures/README.md) | Synthetic cases and recorded replay inputs/outputs |
-| [evals/baselines/v3](evals/baselines/v3/README.md) | Frozen measured baseline and offline verification |
-| `notes/` | Optional local import archives and working notes; ignored by Git |
-
-The application uses Python/FastAPI/Pydantic, SQLAlchemy, PostgreSQL, the official OpenAI SDK, HTTPX and React/TypeScript/Vite. Select the live provider, model and backend key through `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY`. Groq Free passed closed acceptance with GPT-OSS 20B and remains subject to account quotas. Live needs a separately approved API model and invocation budget. Routine checks run offline. [Implementation order](docs/spec.md#порядок-реализации).
+- [Development guide](docs/development.md) — prerequisites, tests, builds and the browser walkthrough.
+- [API reference](http://127.0.0.1:8000/docs) — interactive endpoints while the demo is running.
+- [Validation example](docs/validation.md) and [implementation spec](docs/spec.md) — the library interface and review rules.
+- [Live provider setup](docs/live-provider.md) and [guest workspaces](docs/guest-demo.md) — optional modes with separate controls.
+- [Recorded baseline](evals/baselines/v3/README.md) and [CI workflow](.github/workflows/checks.yml) — reproducible checks and their scope.
