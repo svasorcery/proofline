@@ -1274,7 +1274,7 @@ mark[data-focused='true'] {
     margin-bottom: 0.65rem;
   }
   .case-heading h1 {
-    font-size: clamp(1.4rem, 5.9vw, 1.65rem);
+    font-size: clamp(1.25rem, 5vw, 1.65rem);
     margin-bottom: 0.35rem;
   }
   .case-caption {
@@ -1311,8 +1311,9 @@ mark[data-focused='true'] {
     gap: 0.5rem;
   }
   .prepared .review-focus button {
-    padding: 0.42rem 0.55rem;
+    padding: 0.42rem 0.4rem;
     font-size: 0.82rem;
+    font-weight: 500;
   }
   .review-document-link svg {
     display: none;
