@@ -84,46 +84,6 @@ def validate_assembly(
     output: AssemblyOutput, context: ValidationContext, *, room_offer: RoomOffer | None = None
 ) -> ValidationResult:
     """Return blocking issues and literal spans, leaving semantic review to the operator."""
-    result = _with_form(output, context, _validate_base(output, context, archived=False))
-    issues = check_refund_booking(output, context, result.fragments)
-    issues.extend(check_authorization_release(output, context, result.fragments))
-    issues.extend(check_hotel(output, context, result.fragments, room_offer))
-    issues.extend(check_withdrawal_delivery(output, context, result.fragments))
-    # Do not recommend a direction based on invalid dates or a foreign receipt.
-    if not any(
-        issue.path[:1] == ("timeline",) or issue.code.startswith("withdrawal_message_")
-        for issue in (*result.issues, *issues)
-    ):
-        issues.extend(check_withdrawal_order(output, context, result.fragments))
-    return ValidationResult((*result.issues, *issues), result.fragments)
-
-
-def validate_assembly_v6(output: AssemblyOutput, context: ValidationContext) -> ValidationResult:
-    """Reproduce the v6 challenge separately from the current approval rules."""
-    return _with_form(output, context, validate_assembly_v5(output, context), archived=True)
-
-
-def _with_form(
-    output: AssemblyOutput,
-    context: ValidationContext,
-    result: ValidationResult,
-    *,
-    archived: bool = False,
-) -> ValidationResult:
-    form = form_submission(context, archived=archived)
-    if form and (issue := submission_issue(output, form, result.fragments)):
-        return ValidationResult((*result.issues, issue), result.fragments)
-    return result
-
-
-def validate_assembly_v5(output: AssemblyOutput, context: ValidationContext) -> ValidationResult:
-    """Reproduce the archived v5 operator study with its original document formats."""
-    return _validate_base(output, context, archived=True)
-
-
-def _validate_base(
-    output: AssemblyOutput, context: ValidationContext, *, archived: bool
-) -> ValidationResult:
     output = AssemblyOutput.model_validate(output)
     context = ValidationContext.model_validate(context)
     issues: list[ValidationIssue] = []
@@ -159,7 +119,6 @@ def _validate_base(
             resolved.fragments,
             sources,
             cancellation=event.event_type == "supplier_cancelled",
-            archived=archived,
         )
         if issue:
             location = (
@@ -170,7 +129,7 @@ def _validate_base(
             detail = (
                 "Время отправки или доставки уведомления не подтверждает время отмены. "
                 "Сверьте операцию в журнале поставщика."
-                if not archived and issue == "notification_time_used_as_cancellation"
+                if issue == "notification_time_used_as_cancellation"
                 else None
             )
             issues.append(ValidationIssue(issue, location, detail))
@@ -194,8 +153,8 @@ def _validate_base(
                 issues.append(
                     ValidationIssue("acceptance_fact_event_conflict", ("timeline", index))
                 )
-    issues.extend(check_departure_consent(output, context, fragments, archived=archived))
-    issues.extend(check_refund_settlement(output, context, fragments, archived=archived))
+    issues.extend(check_departure_consent(output, context, fragments))
+    issues.extend(check_refund_settlement(output, context, fragments))
     issues.extend(_follow_up_issues(output.follow_up, context))
     if output.readiness == "ready_for_rules" and (
         output.follow_up.action != "none"
@@ -204,4 +163,19 @@ def _validate_base(
         issues.append(ValidationIssue("premature_readiness", ("readiness",)))
     if output.readiness == "request_evidence" and output.follow_up.action == "none":
         issues.append(ValidationIssue("missing_followup", ("follow_up", "action")))
-    return ValidationResult(issues=tuple(issues), fragments=tuple(fragments))
+
+    spans = tuple(fragments)
+    form = form_submission(context)
+    if form and (form_issue := submission_issue(output, form, spans)):
+        issues.append(form_issue)
+    issues.extend(check_refund_booking(output, context, spans))
+    issues.extend(check_authorization_release(output, context, spans))
+    issues.extend(check_hotel(output, context, spans, room_offer))
+    issues.extend(check_withdrawal_delivery(output, context, spans))
+    # Do not recommend a direction based on invalid dates or a foreign receipt.
+    if not any(
+        item.path[:1] == ("timeline",) or item.code.startswith("withdrawal_message_")
+        for item in issues
+    ):
+        issues.extend(check_withdrawal_order(output, context, spans))
+    return ValidationResult(issues=tuple(issues), fragments=spans)

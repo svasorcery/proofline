@@ -89,9 +89,7 @@ def latest_reply(context: ValidationContext, offer: tuple[str, str]) -> Departur
     return replies[0]
 
 
-def explicit_consent(
-    reply: DepartureReply, offer: tuple[str, str], *, archived: bool = False
-) -> bool:
+def explicit_consent(reply: DepartureReply, offer: tuple[str, str]) -> bool:
     """Accept only a complete, affirmative instruction in the supported departure format."""
     new, old = map(re.escape, offer)
     instruction = (
@@ -103,8 +101,6 @@ def explicit_consent(
     body = " ".join(reply.body.split())
     if re.fullmatch(instruction, body, re.I):
         return True
-    if archived:
-        return False
     # A direct instruction can name both tickets. Match the entire body so that
     # a different old time, a question or a subsequent condition cannot be clipped.
     change = (
@@ -118,8 +114,6 @@ def check_departure_consent(
     output: AssemblyOutput,
     context: ValidationContext,
     fragments: Sequence[ResolvedFragment],
-    *,
-    archived: bool = False,
 ) -> list[ValidationIssue]:
     confirmed = [
         i
@@ -127,8 +121,7 @@ def check_departure_consent(
         if f.key == "alternative_acceptance" and f.value == "confirmed"
     ]
     requesting_original = (
-        not archived
-        and output.follow_up.action == "ask_user"
+        output.follow_up.action == "ask_user"
         and "original_acceptance_reply" in output.follow_up.requirements
         and "alternative_acceptance" in context.requested_fact_keys
     )
@@ -138,7 +131,7 @@ def check_departure_consent(
     if not offers and not any(re.search(r"\bвыезд[а]?\b", s.text, re.I) for s in context.sources):
         return []
     reply = latest_reply(context, offers[0]) if len(offers) == 1 else None
-    valid = reply is not None and explicit_consent(reply, offers[0], archived=archived)
+    valid = reply is not None and explicit_consent(reply, offers[0])
 
     def cited(group: str, index: int, literal: str) -> bool:
         return (

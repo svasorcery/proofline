@@ -56,7 +56,7 @@ class FormSubmission:
         )
 
 
-def form_submission(context: ValidationContext, *, archived: bool = False) -> FormSubmission | None:
+def form_submission(context: ValidationContext) -> FormSubmission | None:
     """Only trust a single, ordered pair of headers, never a quote in the message body."""
     if "withdrawal_timing" not in context.requested_fact_keys:
         return None
@@ -66,7 +66,7 @@ def form_submission(context: ValidationContext, *, archived: bool = False) -> Fo
         if s.kind == "document"
         and (
             (s.text.startswith((_INTRO, _SENT)) and _SENT in s.text)
-            or (not archived and _MOBILE_SENT.match(s.text.removeprefix(_INTRO)))
+            or _MOBILE_SENT.match(s.text.removeprefix(_INTRO))
         )
     ]
     if len(forms) != 1:
@@ -75,7 +75,7 @@ def form_submission(context: ValidationContext, *, archived: bool = False) -> Fo
     lines = source.text.removeprefix(_INTRO).splitlines()
     if len(lines) < 2:
         return None
-    mobile = not archived and bool(_MOBILE_SENT.match(lines[0]))
+    mobile = bool(_MOBILE_SENT.match(lines[0]))
     if mobile:
         sent_label = _MOBILE_SENT.match(lines[0])
         receipt_label = _MOBILE_RECEIVED.match(lines[1])
@@ -93,7 +93,7 @@ def form_submission(context: ValidationContext, *, archived: bool = False) -> Fo
         not mobile
     ):
         return None
-    if not archived and mobile_fields != (2 if mobile else 0):
+    if mobile_fields != (2 if mobile else 0):
         return None
     try:
         if parse_instant(sent) > parse_instant(received):

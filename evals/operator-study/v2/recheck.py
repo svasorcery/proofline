@@ -1,4 +1,4 @@
-"""Replay the three v1 conditions, then check saved cards against the current application.
+"""Replay the three v1 conditions, then check saved cards with the original v5 rules.
 
 The input sequences are demonstrations, not participant data. The reference never
 repairs a raw draft. All corrections are explicit actions in the second playback.
@@ -16,11 +16,11 @@ from pathlib import Path
 
 from proofline.domain.assembly import AssemblyOutput
 from proofline.domain.sources import SourceReference, SourceSnapshot, ValidationContext
-from proofline.validation.assembly import validate_assembly_v5 as validate_assembly
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "v1"))
+sys.path[:0] = [str(HERE.parent / "v1"), str(HERE.parents[2])]
 import study as pilot  # noqa: E402
+from evals.historical_validation import validate_assembly_v5 as validate_assembly  # noqa: E402
 
 SIMULATION_HASH = "910ed87416af34097e53874812dcf848a583eff7964d1aecebc745c7ab98b137"
 # Reproduce the original experiment even after runtime validation advances.

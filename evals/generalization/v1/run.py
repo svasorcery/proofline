@@ -3,14 +3,12 @@
 import argparse
 import copy
 import json
+import sys
 from pathlib import Path
 
-from proofline.config import Settings
 from proofline.domain.assembly import AssemblyOutput
 from proofline.domain.inputs import AnalysisInput, canonical_json, json_digest
 from proofline.domain.sources import SourceReference, SourceSnapshot
-from proofline.validation import validate_assembly
-from proofline.validation.assembly import validate_assembly_v6
 
 HERE = Path(__file__).resolve().parent
 
@@ -108,7 +106,10 @@ def variants(data):
             yield cid, "reworded", *reword(case, card, change)
 
 
-def evaluate(case, body, variant, validator=validate_assembly):
+def evaluate(case, body, variant, validator=None):
+    if validator is None:
+        from proofline.validation import validate_assembly as validator
+
     snapshot = make_snapshot(case)
     context = snapshot.to_validation_context()
     parsed = AssemblyOutput.model_validate(body)
@@ -146,10 +147,15 @@ def evaluate(case, body, variant, validator=validate_assembly):
 
 def run(*, current=False):
     manifest, data = load()
-    profile = (
-        Settings.model_fields["validation_profile"].default if current else manifest["profile"]
-    )
-    validator = validate_assembly if current else validate_assembly_v6
+    if current:
+        from proofline.config import Settings
+        from proofline.validation import validate_assembly as validator
+
+        profile = Settings.model_fields["validation_profile"].default
+    else:
+        from evals.historical_validation import validate_assembly_v6 as validator
+
+        profile = manifest["profile"]
     rows = {}
     for cid, variant, case, card in variants(data):
         row = rows.setdefault(
@@ -208,6 +214,8 @@ def main():
     args = parser.parse_args()
     if args.current and args.check:
         parser.error("--check reproduces the v6 archive; use --current separately")
+    if not args.current:
+        sys.path.insert(0, str(HERE.parents[2]))
     result = run(current=args.current)
     if args.check and result != read("results.json"):
         raise SystemExit("Current checks differ from the saved offline results")

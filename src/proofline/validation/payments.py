@@ -57,16 +57,13 @@ def _submission(line: str) -> tuple[str, str] | None:
     return (match[1], row[0]) if match else None
 
 
-def _posting(
-    source: SourceSnapshot, submissions: set[tuple[str, str]], *, archived: bool
-) -> _Posting | None:
+def _posting(source: SourceSnapshot, submissions: set[tuple[str, str]]) -> _Posting | None:
     """The supported statement has one trace and one posting, even outside the excerpt."""
     lines = [line.strip() for line in source.text.splitlines()]
     # Never assemble a posting out of fields from different document formats.
-    formats = (_STATEMENT,) if archived else _FORMATS
     present = [
         f
-        for f in formats
+        for f in _FORMATS
         if any(line.startswith((f.trace, f.posted)) or line == f.credit for line in lines)
     ]
     if len(present) != 1:
@@ -98,8 +95,6 @@ def check_refund_settlement(
     output: AssemblyOutput,
     context: ValidationContext,
     fragments: Sequence[ResolvedFragment],
-    *,
-    archived: bool = False,
 ) -> list[ValidationIssue]:
     facts = [
         i
@@ -124,7 +119,7 @@ def check_refund_settlement(
     postings = [
         posting
         for s in context.sources
-        if s.kind == "document" and (posting := _posting(s, submissions, archived=archived))
+        if s.kind == "document" and (posting := _posting(s, submissions))
     ]
 
     def cited(group: str, index: int) -> dict[_Posting, bool]:

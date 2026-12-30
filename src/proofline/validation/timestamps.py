@@ -65,7 +65,6 @@ def timestamp_issue(
     sources: Mapping[str, SourceSnapshot],
     *,
     cancellation: bool,
-    archived: bool = False,
 ) -> IssueCode | None:
     """Check only the event's cited occurrences, including the label outside a short quote."""
     issue: IssueCode = "time_not_in_fragments"
@@ -78,10 +77,8 @@ def timestamp_issue(
             if (
                 _SENT_LABEL.search(prefix)
                 or _SENT_LOG_FIELD.match(text, offset + len(value))
-                or (
-                    not archived
-                    and (_PASSENGER_MAIL.search(prefix) or _DISPATCH_LABEL.search(prefix))
-                )
+                or _PASSENGER_MAIL.search(prefix)
+                or _DISPATCH_LABEL.search(prefix)
             ):
                 issue = "notification_time_used_as_cancellation"
             elif _CREATED_LABEL.search(prefix):

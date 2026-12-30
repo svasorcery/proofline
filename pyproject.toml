@@ -46,6 +46,7 @@ exclude = [
 ]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "-ra", "--strict-config", "--strict-markers"]
 markers = ["postgres: integration tests requiring a dedicated PostgreSQL test database"]

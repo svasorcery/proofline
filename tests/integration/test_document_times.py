@@ -5,10 +5,10 @@ import runpy
 from pathlib import Path
 
 import pytest
+from evals.historical_validation import validate_assembly_v6
 
 from proofline.domain.assembly import AssemblyOutput, Evidence
 from proofline.validation import validate_assembly
-from proofline.validation.assembly import validate_assembly_v6
 from proofline.validation.cancellation import cancellation_review
 from proofline.validation.support_form import form_submission
 

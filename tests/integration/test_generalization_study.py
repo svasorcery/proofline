@@ -7,9 +7,28 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from evals.historical_validation import validate_assembly_v5, validate_assembly_v6
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNNER = runpy.run_path(str(ROOT / "evals/generalization/v1/run.py"))
+
+
+def test_original_v6_report_still_matches_every_recorded_variant():
+    assert RUNNER["run"]() == RUNNER["read"]("results.json")
+
+
+def test_only_v6_checks_the_original_support_form_and_neither_handles_mobile():
+    _, data = RUNNER["load"]()
+    for cid in ("N05", "N15"):
+        case = data["cases.json"][cid]
+        body = data["probes.json"][cid]["body"]
+        before = RUNNER["evaluate"](case, body, "probe", validate_assembly_v5)
+        after = RUNNER["evaluate"](case, body, "probe", validate_assembly_v6)
+        assert not before["issues"]
+        assert after["spans"] == before["spans"]
+        assert [issue["code"] for issue in after["issues"]] == (
+            ["support_form_send_missing"] if cid == "N05" else []
+        )
 
 
 def test_inputs_are_separate_from_keys_and_not_copies_of_the_demo():

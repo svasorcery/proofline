@@ -5,10 +5,10 @@ import runpy
 from pathlib import Path
 
 import pytest
+from evals.historical_validation import validate_assembly_v6
 
 from proofline.domain.assembly import AssemblyOutput
 from proofline.validation import validate_assembly
-from proofline.validation.assembly import validate_assembly_v6
 
 STUDY = runpy.run_path(str(Path(__file__).resolve().parents[2] / "evals/generalization/v1/run.py"))
 
