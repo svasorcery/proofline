@@ -12,7 +12,7 @@ A [separate Qwen comparison](docs/live-acceptance-qwen-2026-11-17.md) used the s
 
 ## Run the local demo
 
-Docker Compose is the complete application path. From the repository root:
+Start Docker with Linux containers and the Compose plugin. The first build downloads the pinned images and dependencies. A fresh checkout needs no API key, host Python or Node installation, local notes or external data. Run these commands from the repository root.
 
 ```sh
 docker compose -f infrastructure/compose.yml up -d --wait db
@@ -21,7 +21,13 @@ docker compose -f infrastructure/compose.yml run --rm app seed
 docker compose -f infrastructure/compose.yml up -d --wait app
 ```
 
-Open [the operator UI](http://127.0.0.1:8000). The Russian interface starts with six synthetic cases. Open a case, select its recorded replay, inspect evidence, then record a decision. V04 demonstrates a contradiction that blocks confirmation until the operator saves a corrected revision. [The operator guide](docs/operator-ui.md) describes three demonstration stories and the historical snapshot view. Re-running seed preserves existing edits.
+Open [the operator queue](http://127.0.0.1:8000). With a fresh database, six synthetic cases are prepared in the background using recorded Replay answers. Once preparation finishes, four cases await review and two require corrections. Live calls always require an explicit request.
+
+1. Open V03 and select **Сверить документы** to compare the refund request with the bank statement.
+2. Open V02 and check the missing form submission against the receipt timestamp.
+3. Open V04 and correct the unsupported acceptance and repeated lookup. Review the new revision alongside the original before recording a decision.
+
+See the [operator guide](docs/operator-ui.md) for the follow-up and relocation flows. Re-running seed preserves existing edits. Set `AUTO_PREPARE_REPLAY=false` before starting the app for manual preparation. To stop the demo while keeping its history, run `docker compose -f infrastructure/compose.yml stop`.
 
 The built UI and API share one loopback origin; the application database has no host port. The demo has one local operator and one API process. No model credentials are required. [API documentation](http://127.0.0.1:8000/docs) remains available, and `python examples/replay_walkthrough.py` exercises the correction and review workflow through HTTP. See [API usage and boundaries](docs/api.md) before changing deployment or data.
 
