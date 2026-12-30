@@ -6,9 +6,11 @@ from pathlib import Path
 from threading import Barrier, Event, Lock
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import sessionmaker
 
+from proofline.api.app import create_app
 from proofline.application.commands import (
     ActivateProposal,
     CasePatch,
@@ -60,6 +62,42 @@ def setup(postgres_engine: Engine) -> tuple[Database, Settings, ReplayCatalog]:
     seed_demo(database, catalog)
     settings = Settings(database_url=os.environ["TEST_DATABASE_URL"], fixtures_dir=FIXTURES)
     return database, settings, catalog
+
+
+def test_async_run_is_admitted_before_generation_and_survives_navigation(setup: tuple) -> None:
+    database, settings, catalog = setup
+    provider = BlockingReplay(catalog)
+    app = create_app(settings, database=database, provider=provider)
+    with TestClient(app) as client:
+        body = {"mode": "replay", "replay_id": "v3-full-V01", "expected_case_version": 1}
+        headers = {"Prefer": "respond-async", "Idempotency-Key": "async"}
+        path = "/api/v1/cases/V01/runs"
+        try:
+            response = client.post(path, json=body, headers=headers)
+            assert response.status_code == 202, response.text
+            run = response.json()
+            assert run["status"] == "running" and run["proposal_revision_id"] is None
+            assert provider.entered.wait(5)
+            assert client.get(response.headers["location"]).json()["status"] == "running"
+            queue = client.get("/api/v1/cases").json()["items"]
+            assert next(c for c in queue if c["id"] == "V01")["analysis_running"]
+            assert client.post(path, json=body, headers=headers).json()["id"] == run["id"]
+            conflict = client.post(path, json=body, headers={**headers, "Idempotency-Key": "new"})
+            assert (
+                conflict.status_code == 409
+                and conflict.json()["code"] == "ANALYSIS_ALREADY_RUNNING"
+            )
+            assert provider.calls == 1
+            edit = client.patch(
+                "/api/v1/cases/V01", json={"user_text": "Новые данные", "expected_case_version": 1}
+            )
+            assert edit.status_code == 200
+        finally:
+            provider.release.set()
+    done = app.state.service.runs.get(run["id"])
+    assert done.status == "succeeded"
+    candidate = app.state.service.proposals.get(done.proposal_revision_id)
+    assert candidate.stale and not candidate.active and candidate.decision is None
 
 
 def test_same_key_while_running_does_not_generate_twice(setup: tuple) -> None:

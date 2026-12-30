@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     fixtures_dir: Path = Field(default=Path("fixtures"), validation_alias="PROOFLINE_FIXTURES_DIR")
     ui_dir: Path = Field(default=Path("frontend/dist"), validation_alias="PROOFLINE_UI_DIR")
     live_enabled: bool = False
+    auto_prepare_replay: bool = False
     guest_mode: bool = False
     llm_provider: Literal["openai", "groq", "deepseek", "anthropic"] = "openai"
     llm_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)

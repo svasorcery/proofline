@@ -1,9 +1,12 @@
 """Explicit application factory. Importing this module reads no environment or database."""
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
@@ -32,13 +35,45 @@ def create_app(
     active_provider = provider if provider is not None else ReplayCatalog(config.fixtures_dir)
     service = WorkflowService(active_database, config, active_provider, live_provider=live_provider)
 
+    def prepare_inbox() -> bool:
+        if not service.is_ready():
+            return False
+        if (
+            not config.auto_prepare_replay
+            or config.guest_mode
+            or not isinstance(active_provider, ReplayCatalog)
+        ):
+            return True
+        try:
+            return service.runs.prepare_initial(
+                tuple(seed.input.case_id for seed in active_provider.cases)
+            )
+        except SQLAlchemyError:
+            logging.getLogger(__name__).warning("Storage unavailable during initial preparation")
+            return False
+
+    async def await_seed(stop: asyncio.Event) -> None:
+        while not stop.is_set():
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=5)
+            except TimeoutError:
+                if await run_in_threadpool(prepare_inbox):
+                    return
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        stop = asyncio.Event()
+        pending = None
         try:
-            # If storage is unavailable now, the readiness gate retries recovery later.
-            await run_in_threadpool(service.is_ready)
+            complete = await run_in_threadpool(prepare_inbox)
+            if not complete and config.auto_prepare_replay and not config.guest_mode:
+                pending = asyncio.create_task(await_seed(stop))
             yield
         finally:
+            stop.set()
+            if pending is not None:
+                await pending
+            await run_in_threadpool(service.runs.shutdown)
             if owns_database:
                 await run_in_threadpool(active_database.dispose)
 
@@ -58,8 +93,8 @@ def create_app(
         allow_origins=[config.app_origin, *config.dev_origins],
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
-        allow_headers=["Content-Type", "Idempotency-Key", "X-Request-ID"],
-        expose_headers=["X-Request-ID"],
+        allow_headers=["Content-Type", "Idempotency-Key", "X-Request-ID", "Prefer"],
+        expose_headers=["X-Request-ID", "Location", "Preference-Applied"],
     )
     register_request_middleware(app, config)
     register_routes(app, service)

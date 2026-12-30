@@ -142,16 +142,32 @@ def register_routes(app: FastAPI, service: WorkflowService) -> None:
     def replay_options(case_id: str, guest_id: GuestOwner) -> list[ReplayOption]:
         return service.runs.options(case_id, guest_id=guest_id)
 
-    @router.post("/cases/{case_id}/runs", response_model=RunView, status_code=201)
+    @router.post(
+        "/cases/{case_id}/runs",
+        response_model=RunView,
+        status_code=201,
+        responses={
+            202: {"model": RunView, "description": "Analysis admitted or still running"},
+            200: {"model": RunView, "description": "Existing completed run"},
+        },
+    )
     def create_run(
         case_id: str,
         command: RunCreate,
         key: IdempotencyKey,
         response: Response,
         guest_id: GuestOwner,
+        prefer: Annotated[str | None, Header()] = None,
     ) -> RunView:
-        run, status_code = service.runs.create(case_id, command, key, guest_id=guest_id)
+        background = any(p.strip().lower() == "respond-async" for p in (prefer or "").split(","))
+        run, status_code = service.runs.create(
+            case_id, command, key, guest_id=guest_id, background=background
+        )
         response.status_code = status_code
+        if status_code == 202:
+            response.headers["Location"] = f"/api/v1/runs/{run.id}"
+            if background:
+                response.headers["Preference-Applied"] = "respond-async"
         return run
 
     @router.get("/cases/{case_id}/runs", response_model=list[RunView])

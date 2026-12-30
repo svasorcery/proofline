@@ -1286,6 +1286,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                prefer?: string | null;
                 "Idempotency-Key": string;
             };
             path: {
@@ -1299,8 +1300,26 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Existing completed run */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Analysis admitted or still running */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

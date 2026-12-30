@@ -2,11 +2,12 @@
 
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 
 from pydantic import JsonValue, ValidationError
-from sqlalchemy import func, select, text, update
+from sqlalchemy import exists, func, select, text, update
 
 from proofline.application.commands import RunCreate
 from proofline.application.errors import ApplicationError
@@ -63,6 +64,47 @@ class RunService:
         self.live_provider = live_provider
         self._completion_lock = Lock()
         self._uncertain_completions: set[str] = set()
+        self._workers = ThreadPoolExecutor(max_workers=2, thread_name_prefix="analysis")
+        # Bound both queued and executing tasks, including their input snapshots.
+        self._slots = BoundedSemaphore(12)
+
+    def shutdown(self) -> None:
+        self._workers.shutdown(wait=True)
+
+    def prepare_initial(self, case_ids: tuple[str, ...]) -> bool:
+        """Only untouched local fixtures. Never retry a failed or interrupted run."""
+        with read_session(self.database) as session:
+            rows = session.execute(
+                select(
+                    Case.id,
+                    Case.version,
+                    exists(select(AnalysisRun.id).where(AnalysisRun.case_id == Case.id)),
+                )
+                .where(Case.id.in_(case_ids), Case.guest_id.is_(None))
+                .order_by(Case.id)
+            ).all()
+        for case_id, version, attempted in rows:
+            if version != 1 or attempted:
+                continue
+            try:
+                options = self.options(case_id)
+                if len(options) != 1:
+                    continue
+                self.create(
+                    case_id,
+                    RunCreate(
+                        mode="replay", replay_id=options[0].replay_id, expected_case_version=1
+                    ),
+                    f"initial-replay-{case_id}",
+                    background=True,
+                    initial=True,
+                )
+            except ApplicationError as error:
+                # Another command can take ownership between discovery and admission.
+                if error.code == "ANALYSIS_QUEUE_FULL":
+                    return False
+                logger.info("Initial replay skipped: %s", error.code)
+        return len(rows) == len(case_ids)
 
     def _guest_live_input_supported(self, case: Case, snapshot: AnalysisInput) -> bool:
         if case.fixture_case_id != "V06":
@@ -118,11 +160,19 @@ class RunService:
             return [run_view(session, run) for run in runs]
 
     def create(
-        self, case_id: str, command: RunCreate, idempotency_key: str, *, guest_id: str | None = None
+        self,
+        case_id: str,
+        command: RunCreate,
+        idempotency_key: str,
+        *,
+        guest_id: str | None = None,
+        background: bool = False,
+        initial: bool = False,
     ) -> tuple[RunView, int]:
         require_key(idempotency_key)
         request_hash = json_digest(command.model_dump(mode="json"))
         run_id: str | None = None
+        reserved = False
         try:
             with self.database.sessions.begin() as session:
                 if guest_id is not None and command.mode == "live":
@@ -159,6 +209,10 @@ class RunService:
                         "Another analysis is already running for this case.",
                     )
                 require_version(case, command.expected_case_version)
+                if initial and session.scalar(
+                    select(AnalysisRun.id).where(AnalysisRun.case_id == case_id).limit(1)
+                ):
+                    raise ApplicationError("ALREADY_ATTEMPTED", "An analysis was already started.")
                 snapshot = current_input(session, case)
                 check_limits(snapshot, self.settings)
                 prepared: PreparedReplay | PreparedLive
@@ -201,6 +255,14 @@ class RunService:
                             },
                         )
                     prepared = replay
+                if background:
+                    reserved = self._slots.acquire(blocking=False)
+                    if not reserved:
+                        raise ApplicationError(
+                            "ANALYSIS_QUEUE_FULL",
+                            "Try again when a slot is available.",
+                            status_code=429,
+                        )
                 run = AnalysisRun(
                     case_id=case_id,
                     mode=command.mode,
@@ -219,7 +281,15 @@ class RunService:
                 session.add(run)
                 session.flush()
                 run_id = run.id
+                admitted = run_view(session, run) if background else None
             assert run_id is not None
+            if admitted is not None:
+                # Only dispatch once admission is committed. Never pass an ORM session.
+                self._workers.submit(
+                    self._complete_in_background, case_id, run_id, prepared, guest_id
+                )
+                reserved = False  # the worker owns the slot
+                return admitted, 202
             result, body, error = self._generate(prepared)
             return self._finish(case_id, run_id, result, body, error, guest_id=guest_id), 201
         except Exception:
@@ -229,6 +299,26 @@ class RunService:
                 with self._completion_lock:
                     self._uncertain_completions.add(run_id)
             raise
+        finally:
+            if reserved:
+                self._slots.release()
+
+    def _complete_in_background(
+        self,
+        case_id: str,
+        run_id: str,
+        prepared: PreparedReplay | PreparedLive,
+        guest_id: str | None,
+    ) -> None:
+        try:
+            result, body, error = self._generate(prepared)
+            self._finish(case_id, run_id, result, body, error, guest_id=guest_id)
+        except Exception:
+            with self._completion_lock:
+                self._uncertain_completions.add(run_id)
+            logger.error("Analysis completion interrupted. The readiness check will reconcile it.")
+        finally:
+            self._slots.release()
 
     def reconcile_completions(self) -> int:
         with self._completion_lock:
