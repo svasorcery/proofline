@@ -1,0 +1,1211 @@
+{
+  "profile": "proofline-validation-v5",
+  "simulation": true,
+  "human_sessions": 0,
+  "new_calls": 0,
+  "wage_usd_hour": 18,
+  "totals": {
+    "form": {
+      "previous_actions": 160,
+      "actions": 160,
+      "entry_or_edit": 139,
+      "source_opens": 15,
+      "path_opens": 0,
+      "saves": 6,
+      "quote_inputs": 28,
+      "other_inputs": 69,
+      "edit_buttons": 42,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "mean_break_even_s": 0.0,
+      "old_clean_drafts": null,
+      "clean_drafts": null,
+      "previous_clean_now": 5,
+      "final_clean": 6,
+      "final_quotes": 28
+    },
+    "full": {
+      "previous_actions": 28,
+      "actions": 33,
+      "entry_or_edit": 12,
+      "source_opens": 15,
+      "path_opens": 0,
+      "saves": 6,
+      "quote_inputs": 8,
+      "other_inputs": 3,
+      "edit_buttons": 1,
+      "model_sources": 21,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 6,
+      "archived_cli_s": 159.172,
+      "scenario_usd": 0.090471,
+      "mean_break_even_s": 3.0157,
+      "old_clean_drafts": 2,
+      "clean_drafts": 1,
+      "previous_clean_now": 4,
+      "final_clean": 6,
+      "final_quotes": 29
+    },
+    "selective": {
+      "previous_actions": 32,
+      "actions": 35,
+      "entry_or_edit": 8,
+      "source_opens": 15,
+      "path_opens": 6,
+      "saves": 6,
+      "quote_inputs": 5,
+      "other_inputs": 1,
+      "edit_buttons": 2,
+      "model_sources": 15,
+      "model_reads": 9,
+      "extra_model_reads": 0,
+      "calls": 18,
+      "archived_cli_s": 397.277,
+      "scenario_usd": 0.246418,
+      "mean_break_even_s": 8.2139,
+      "old_clean_drafts": 3,
+      "clean_drafts": 2,
+      "previous_clean_now": 4,
+      "final_clean": 6,
+      "final_quotes": 31
+    }
+  },
+  "rows": [
+    {
+      "case": "V01",
+      "arm": "form",
+      "group": "A",
+      "raw": null,
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 4
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 4
+      },
+      "current_sha256": "64d5b388a9eb7b5344ca3b31a6f28e97dfa3a3a2ca0a972d7441173f1701b1fd",
+      "previous_actions": 26,
+      "actions": 26,
+      "entry_or_edit": 22,
+      "source_opens": 3,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 4,
+      "other_inputs": 11,
+      "edit_buttons": 7,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "break_even_s": 0.0
+    },
+    {
+      "case": "V01",
+      "arm": "full",
+      "group": "B",
+      "raw": {
+        "pilot": {
+          "bad_quotes": 2
+        },
+        "application": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              1,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              1,
+              "time",
+              "value"
+            ]
+          },
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              2,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              2,
+              "time",
+              "value"
+            ]
+          },
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ]
+          },
+          {
+            "code": "departure_event_unsupported",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 4
+      },
+      "current_sha256": "370f5468a1414e1dadfe07d177031d414cfa60d0f51ae3da9276e91039f71783",
+      "previous_actions": 6,
+      "actions": 8,
+      "entry_or_edit": 4,
+      "source_opens": 3,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 3,
+      "other_inputs": 0,
+      "edit_buttons": 1,
+      "model_sources": 4,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 1,
+      "archived_cli_s": 24.223,
+      "scenario_usd": 0.018721,
+      "break_even_s": 3.7442
+    },
+    {
+      "case": "V01",
+      "arm": "selective",
+      "group": "C",
+      "raw": {
+        "pilot": {
+          "bad_quotes": 2
+        },
+        "application": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              1,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              1,
+              "time",
+              "value"
+            ]
+          },
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              2,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              2,
+              "time",
+              "value"
+            ]
+          },
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ]
+          },
+          {
+            "code": "departure_event_unsupported",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 4
+      },
+      "current_sha256": "370f5468a1414e1dadfe07d177031d414cfa60d0f51ae3da9276e91039f71783",
+      "previous_actions": 7,
+      "actions": 9,
+      "entry_or_edit": 4,
+      "source_opens": 3,
+      "path_opens": 1,
+      "saves": 1,
+      "quote_inputs": 3,
+      "other_inputs": 0,
+      "edit_buttons": 1,
+      "model_sources": 3,
+      "model_reads": 2,
+      "extra_model_reads": 0,
+      "calls": 3,
+      "archived_cli_s": 69.894,
+      "scenario_usd": 0.05158,
+      "break_even_s": 10.316
+    },
+    {
+      "case": "V02",
+      "arm": "form",
+      "group": "C",
+      "raw": null,
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_sha256": "c546b9cb96eb2dab45e6678bdeaff1fa4e564b6116c2ca2a110f7a9dc0f3c6c8",
+      "previous_actions": 28,
+      "actions": 28,
+      "entry_or_edit": 25,
+      "source_opens": 2,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 5,
+      "other_inputs": 13,
+      "edit_buttons": 7,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "break_even_s": 0.0
+    },
+    {
+      "case": "V02",
+      "arm": "full",
+      "group": "A",
+      "raw": {
+        "pilot": {
+          "missing_requests": 1
+        },
+        "application": [],
+        "adapter": [
+          "either_not_representable"
+        ],
+        "clean": false,
+        "facts": 2,
+        "events": 2,
+        "quotes": 6
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 6
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 6
+      },
+      "current_sha256": "28a718d8a48b5c3680404de312945a38d7bbff68ae11b2bd5d8a2d7e3d9794b9",
+      "previous_actions": 6,
+      "actions": 6,
+      "entry_or_edit": 3,
+      "source_opens": 2,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 0,
+      "other_inputs": 3,
+      "edit_buttons": 0,
+      "model_sources": 3,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 1,
+      "archived_cli_s": 27.351,
+      "scenario_usd": 0.019236,
+      "break_even_s": 3.8472
+    },
+    {
+      "case": "V02",
+      "arm": "selective",
+      "group": "B",
+      "raw": {
+        "pilot": {
+          "wrong": 1
+        },
+        "application": [],
+        "adapter": [],
+        "clean": false,
+        "facts": 2,
+        "events": 3,
+        "quotes": 8
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 7
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 7
+      },
+      "current_sha256": "50ffeebe65604816688c8a3f04d23485fc20dc8be6fccf108384b0d3ba065d0e",
+      "previous_actions": 5,
+      "actions": 5,
+      "entry_or_edit": 1,
+      "source_opens": 2,
+      "path_opens": 1,
+      "saves": 1,
+      "quote_inputs": 0,
+      "other_inputs": 0,
+      "edit_buttons": 1,
+      "model_sources": 2,
+      "model_reads": 1,
+      "extra_model_reads": 0,
+      "calls": 3,
+      "archived_cli_s": 67.065,
+      "scenario_usd": 0.043308,
+      "break_even_s": 8.6616
+    },
+    {
+      "case": "V03",
+      "arm": "form",
+      "group": "B",
+      "raw": null,
+      "previous_card": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "current_sha256": "b482276f0d7db72e8341059ee9bb482b8781aeb483f058ddacc4831d29e5c05b",
+      "previous_actions": 29,
+      "actions": 29,
+      "entry_or_edit": 25,
+      "source_opens": 3,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 5,
+      "other_inputs": 12,
+      "edit_buttons": 8,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "break_even_s": 0.0
+    },
+    {
+      "case": "V03",
+      "arm": "full",
+      "group": "C",
+      "raw": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 5
+      },
+      "current_sha256": "22a4323298a6304c3bd32ff8a152401dcc458b5666205b70a4ef1baad5b682a9",
+      "previous_actions": 4,
+      "actions": 7,
+      "entry_or_edit": 3,
+      "source_opens": 3,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 3,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 4,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 1,
+      "archived_cli_s": 26.441,
+      "scenario_usd": 0.017988,
+      "break_even_s": 3.5976
+    },
+    {
+      "case": "V03",
+      "arm": "selective",
+      "group": "A",
+      "raw": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 6
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ]
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 3,
+        "quotes": 6
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 3,
+        "quotes": 6
+      },
+      "current_sha256": "5d3c2302f228031aa0ba9935d0c67a1fc059f96e7f5bbd95129c34de984d5679",
+      "previous_actions": 5,
+      "actions": 6,
+      "entry_or_edit": 1,
+      "source_opens": 3,
+      "path_opens": 1,
+      "saves": 1,
+      "quote_inputs": 1,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 3,
+      "model_reads": 2,
+      "extra_model_reads": 0,
+      "calls": 3,
+      "archived_cli_s": 63.988,
+      "scenario_usd": 0.040761,
+      "break_even_s": 8.1522
+    },
+    {
+      "case": "V04",
+      "arm": "form",
+      "group": "A",
+      "raw": null,
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 2,
+        "quotes": 4
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 2,
+        "quotes": 4
+      },
+      "current_sha256": "eade7d14ec70c866b66bd67b085b2c46fc28439d41ce2600248e207a2848bf12",
+      "previous_actions": 24,
+      "actions": 24,
+      "entry_or_edit": 21,
+      "source_opens": 2,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 4,
+      "other_inputs": 11,
+      "edit_buttons": 6,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "break_even_s": 0.0
+    },
+    {
+      "case": "V04",
+      "arm": "full",
+      "group": "B",
+      "raw": {
+        "pilot": {
+          "bad_quotes": 1
+        },
+        "application": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              1,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              1,
+              "time",
+              "value"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 2,
+        "quotes": 3
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 2,
+        "quotes": 3
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 2,
+        "quotes": 3
+      },
+      "current_sha256": "291c01f909a7359872ec2edcbcd55ad7111e6b1e900d3195faa62e8ff8935875",
+      "previous_actions": 4,
+      "actions": 4,
+      "entry_or_edit": 1,
+      "source_opens": 2,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 1,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 3,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 1,
+      "archived_cli_s": 24.006,
+      "scenario_usd": 0.008115,
+      "break_even_s": 1.623
+    },
+    {
+      "case": "V04",
+      "arm": "selective",
+      "group": "C",
+      "raw": {
+        "pilot": {
+          "bad_quotes": 1,
+          "missing_requests": 1
+        },
+        "application": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              1,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              1,
+              "time",
+              "value"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 1,
+        "events": 2,
+        "quotes": 4
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 2,
+        "quotes": 4
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 1,
+        "events": 2,
+        "quotes": 4
+      },
+      "current_sha256": "1f5f15e75eff161a29490893454de3d82dbf724129cc418b3730e6c64ef507a6",
+      "previous_actions": 6,
+      "actions": 6,
+      "entry_or_edit": 2,
+      "source_opens": 2,
+      "path_opens": 1,
+      "saves": 1,
+      "quote_inputs": 1,
+      "other_inputs": 1,
+      "edit_buttons": 0,
+      "model_sources": 2,
+      "model_reads": 1,
+      "extra_model_reads": 0,
+      "calls": 3,
+      "archived_cli_s": 65.259,
+      "scenario_usd": 0.040375,
+      "break_even_s": 8.075
+    },
+    {
+      "case": "V05",
+      "arm": "form",
+      "group": "C",
+      "raw": null,
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_sha256": "c57dea4bf99350f0bdf4d35a270c2b803ac97921b39973174265e076dfb5048f",
+      "previous_actions": 27,
+      "actions": 27,
+      "entry_or_edit": 23,
+      "source_opens": 3,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 5,
+      "other_inputs": 11,
+      "edit_buttons": 7,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "break_even_s": 0.0
+    },
+    {
+      "case": "V05",
+      "arm": "full",
+      "group": "A",
+      "raw": {
+        "pilot": {
+          "bad_quotes": 1
+        },
+        "application": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "timeline",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ]
+          },
+          {
+            "code": "time_not_in_fragments",
+            "path": [
+              "timeline",
+              0,
+              "time",
+              "value"
+            ]
+          }
+        ],
+        "adapter": [],
+        "clean": false,
+        "facts": 2,
+        "events": 3,
+        "quotes": 6
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 3,
+        "quotes": 6
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 3,
+        "quotes": 6
+      },
+      "current_sha256": "db16618f98a038e62bb4f132443c525c3e2092ad4c8e00a4a7ce9cea37195527",
+      "previous_actions": 5,
+      "actions": 5,
+      "entry_or_edit": 1,
+      "source_opens": 3,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 1,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 4,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 1,
+      "archived_cli_s": 30.849,
+      "scenario_usd": 0.018527,
+      "break_even_s": 3.7054
+    },
+    {
+      "case": "V05",
+      "arm": "selective",
+      "group": "B",
+      "raw": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_sha256": "c57dea4bf99350f0bdf4d35a270c2b803ac97921b39973174265e076dfb5048f",
+      "previous_actions": 5,
+      "actions": 5,
+      "entry_or_edit": 0,
+      "source_opens": 3,
+      "path_opens": 1,
+      "saves": 1,
+      "quote_inputs": 0,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 3,
+      "model_reads": 2,
+      "extra_model_reads": 0,
+      "calls": 3,
+      "archived_cli_s": 67.888,
+      "scenario_usd": 0.040414,
+      "break_even_s": 8.0828
+    },
+    {
+      "case": "V06",
+      "arm": "form",
+      "group": "B",
+      "raw": null,
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_sha256": "95a5180e9d82a7233e52dd3308203576e98f25bc536fc7e694cdb8b62745b448",
+      "previous_actions": 26,
+      "actions": 26,
+      "entry_or_edit": 23,
+      "source_opens": 2,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 5,
+      "other_inputs": 11,
+      "edit_buttons": 7,
+      "model_sources": 0,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 0,
+      "archived_cli_s": 0,
+      "scenario_usd": 0.0,
+      "break_even_s": 0.0
+    },
+    {
+      "case": "V06",
+      "arm": "full",
+      "group": "C",
+      "raw": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_sha256": "95a5180e9d82a7233e52dd3308203576e98f25bc536fc7e694cdb8b62745b448",
+      "previous_actions": 3,
+      "actions": 3,
+      "entry_or_edit": 0,
+      "source_opens": 2,
+      "path_opens": 0,
+      "saves": 1,
+      "quote_inputs": 0,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 3,
+      "model_reads": 0,
+      "extra_model_reads": 0,
+      "calls": 1,
+      "archived_cli_s": 26.302,
+      "scenario_usd": 0.007884,
+      "break_even_s": 1.5768
+    },
+    {
+      "case": "V06",
+      "arm": "selective",
+      "group": "A",
+      "raw": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "previous_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_card": {
+        "pilot": {},
+        "application": [],
+        "adapter": [],
+        "clean": true,
+        "facts": 2,
+        "events": 2,
+        "quotes": 5
+      },
+      "current_sha256": "95a5180e9d82a7233e52dd3308203576e98f25bc536fc7e694cdb8b62745b448",
+      "previous_actions": 4,
+      "actions": 4,
+      "entry_or_edit": 0,
+      "source_opens": 2,
+      "path_opens": 1,
+      "saves": 1,
+      "quote_inputs": 0,
+      "other_inputs": 0,
+      "edit_buttons": 0,
+      "model_sources": 2,
+      "model_reads": 1,
+      "extra_model_reads": 0,
+      "calls": 3,
+      "archived_cli_s": 63.183,
+      "scenario_usd": 0.02998,
+      "break_even_s": 5.996
+    }
+  ]
+}

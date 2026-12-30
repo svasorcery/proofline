@@ -96,8 +96,11 @@ class AnalysisInput(BaseModel):
     catalog: tuple[SnapshotSource, ...]
 
     def to_validation_context(self) -> ValidationContext:
+        booking_id = self.context.get("booking_id")
         return ValidationContext(
             case_id=self.case_id,
+            user_text=self.user_text,
+            booking_id=booking_id if isinstance(booking_id, str) else None,
             requested_fact_keys=self.requested_fact_keys,
             sources=tuple(source.version() for source in self.catalog if source.included),
             catalog=tuple(source.reference() for source in self.catalog),
@@ -110,6 +113,21 @@ class AnalysisInput(BaseModel):
             raise ValueError("Snapshot catalogue positions must be contiguous and ordered")
         canonical_json(self.context).encode("utf-8")
         return self
+
+
+def additional_sources(
+    previous: AnalysisInput, current: AnalysisInput
+) -> list[SnapshotSource] | None:
+    """None means the operator cannot safely carry over the previous evidence."""
+    if canonical_json(previous.model_dump(exclude={"catalog"})) != canonical_json(
+        current.model_dump(exclude={"catalog"})
+    ):
+        return None
+    selected = {s.source_id: s for s in previous.catalog if s.included}
+    available = {s.source_id: s for s in current.catalog if s.included}
+    if any(available.get(key) != source for key, source in selected.items()):
+        return None
+    return [s for key, s in available.items() if key not in selected]
 
 
 def compatibility_digest(value: AnalysisInput) -> str:

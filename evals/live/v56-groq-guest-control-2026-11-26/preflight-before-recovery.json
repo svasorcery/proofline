@@ -1,0 +1,13 @@
+{
+  "database_counts": {
+    "guests": 0,
+    "cases": 0,
+    "runs": 0,
+    "proposals": 0,
+    "decisions": 0
+  },
+  "database_stopped": true,
+  "project": "proofline-live-stage5-v56-guest-control-20261126",
+  "live_process_stopped": true,
+  "runner_exit": 1
+}

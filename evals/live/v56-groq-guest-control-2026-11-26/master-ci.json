@@ -1,0 +1,25 @@
+{
+  "pr7_ci_success": true,
+  "pr8_ci_success": true,
+  "master_commit": "087f00ca45893fd7e5ab9c23e253df73b7db5681",
+  "head_matches_worktree": true,
+  "attempt_budget": 1,
+  "approved_budget_usd": 0,
+  "verified_at": "2026-11-26T13:59:44.9761994+00:00",
+  "runs": [
+    {
+      "successful_jobs": 8,
+      "number": 7,
+      "id": 45833392837,
+      "url": "https://github.com/svasorcery/proofline/actions/runs/45833392837",
+      "sha": "aa8989370628ce4b5f9e3cfa16e6537755d7399d"
+    },
+    {
+      "successful_jobs": 8,
+      "number": 8,
+      "id": 45834206763,
+      "url": "https://github.com/svasorcery/proofline/actions/runs/45834206763",
+      "sha": "087f00ca45893fd7e5ab9c23e253df73b7db5681"
+    }
+  ]
+}

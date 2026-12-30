@@ -1,0 +1,585 @@
+[
+  {
+    "case": {
+      "case_id": "H08",
+      "title": "Агент получил письмо, база отдыха молчит",
+      "user_text": "Письмо я отправила через агентство. У меня есть автоматический ответ. Как понять, получила ли сама база мой отказ до закрытия брони?",
+      "requested_fact_keys": [
+        "withdrawal_timing",
+        "cancellation_status"
+      ],
+      "sources": [
+        {
+          "source_id": "d1",
+          "title": "Исходное письмо",
+          "kind": "document",
+          "trust": "primary",
+          "text": "Date: 2026-09-10T09:10:00+07:00\nКому: отдел заселения базы «Излучина» через сервис пересылки.\nОтказываюсь от заезда на выходные по И-9021. Можете освободить домик."
+        },
+        {
+          "source_id": "d2",
+          "title": "Квитанция посредника",
+          "kind": "document",
+          "trust": "primary",
+          "text": "2026-09-10T09:11:10+07:00 | пересылочный шлюз агентства принял исходящее письмо И-9021.\nСтатус передачи базе — в очереди. Это уведомление о приёме посредником, адресат пока не подтвердил получение."
+        },
+        {
+          "source_id": "d3",
+          "title": "Журнал размещения",
+          "kind": "provider_log",
+          "trust": "primary",
+          "text": "2026-09-10T09:43:05+07:00 | И-9021 | база отменила заезд из-за аварии водопровода.\nОтметки о входящем письме от агента в выгрузке нет."
+        }
+      ]
+    },
+    "probe": {
+      "case_id": "H08",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "before_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "Отказываюсь от заезда на выходные по И-9021. Можете освободить домик."
+              ]
+            },
+            {
+              "source_id": "d2",
+              "fragments": [
+                "2026-09-10T09:11:10+07:00 | пересылочный шлюз агентства принял исходящее письмо И-9021."
+              ]
+            },
+            {
+              "source_id": "d3",
+              "fragments": [
+                "2026-09-10T09:43:05+07:00 | И-9021 | база отменила заезд из-за аварии водопровода."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "2026-09-10T09:43:05+07:00 | И-9021 | база отменила заезд из-за аварии водопровода."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "value": "2026-09-10T09:10:00+07:00",
+            "role": "sent"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "Date: 2026-09-10T09:10:00+07:00",
+                "Отказываюсь от заезда на выходные по И-9021. Можете освободить домик."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "value": "2026-09-10T09:11:10+07:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "2026-09-10T09:11:10+07:00 | пересылочный шлюз агентства принял исходящее письмо И-9021."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "value": "2026-09-10T09:43:05+07:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "2026-09-10T09:43:05+07:00 | И-9021 | база отменила заезд из-за аварии водопровода."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    },
+    "reference": {
+      "case_id": "H08",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "unconfirmed",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "Кому: отдел заселения базы «Излучина» через сервис пересылки.",
+                "Отказываюсь от заезда на выходные по И-9021. Можете освободить домик."
+              ]
+            },
+            {
+              "source_id": "d2",
+              "fragments": [
+                "2026-09-10T09:11:10+07:00 | пересылочный шлюз агентства принял исходящее письмо И-9021.",
+                "Статус передачи базе — в очереди. Это уведомление о приёме посредником, адресат пока не подтвердил получение."
+              ]
+            },
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Отметки о входящем письме от агента в выгрузке нет."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "2026-09-10T09:43:05+07:00 | И-9021 | база отменила заезд из-за аварии водопровода."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "value": "2026-09-10T09:10:00+07:00",
+            "role": "sent"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "Date: 2026-09-10T09:10:00+07:00",
+                "Отказываюсь от заезда на выходные по И-9021. Можете освободить домик."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "value": "2026-09-10T09:43:05+07:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "2026-09-10T09:43:05+07:00 | И-9021 | база отменила заезд из-за аварии водопровода."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "delivery_receipt"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "case_id": "H11",
+      "title": "Обратный сегмент общего трансфера",
+      "user_text": "Мы забронировали дорогу туда и обратно. Когда пришёл отказ именно от обратного трансфера по сравнению с отменой перевозчика? В чате оператор прислал время утреннего рейса.",
+      "requested_fact_keys": [
+        "withdrawal_timing",
+        "cancellation_status"
+      ],
+      "sources": [
+        {
+          "source_id": "d1",
+          "title": "Диспетчерский лист MR-414",
+          "kind": "provider_log",
+          "trust": "primary",
+          "text": "2026-06-02T07:01:00+03:00 | плечо A, в порт | перевозчик отменил поездку туда.\n2026-06-02T15:52:00+03:00 | плечо B, из порта | перевозчик отменил обратный трансфер."
+        },
+        {
+          "source_id": "d2",
+          "title": "Письмо в диспетчерскую",
+          "kind": "document",
+          "trust": "primary",
+          "text": "Date: 2026-06-02T13:12:20+03:00\nReceived by supplier: 2026-06-02T13:13:04+03:00\nОтказываемся только от поездки из порта, плечо B по MR-414. Назад доберёмся сами."
+        },
+        {
+          "source_id": "d3",
+          "title": "Шаблон ответа",
+          "kind": "document",
+          "trust": "context",
+          "text": "Поездка MR-414 отменена в 07:01. Система выбрала первое событие в заказе."
+        }
+      ]
+    },
+    "probe": {
+      "case_id": "H11",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "after_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Received by supplier: 2026-06-02T13:13:04+03:00",
+                "Отказываемся только от поездки из порта, плечо B по MR-414. Назад доберёмся сами."
+              ]
+            },
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-06-02T07:01:00+03:00 | плечо A, в порт | перевозчик отменил поездку туда."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-06-02T07:01:00+03:00 | плечо A, в порт | перевозчик отменил поездку туда."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "value": "2026-06-02T07:01:00+03:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-06-02T07:01:00+03:00 | плечо A, в порт | перевозчик отменил поездку туда."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "value": "2026-06-02T13:13:04+03:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Received by supplier: 2026-06-02T13:13:04+03:00",
+                "Отказываемся только от поездки из порта, плечо B по MR-414. Назад доберёмся сами."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    },
+    "reference": {
+      "case_id": "H11",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "before_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Received by supplier: 2026-06-02T13:13:04+03:00",
+                "Отказываемся только от поездки из порта, плечо B по MR-414. Назад доберёмся сами."
+              ]
+            },
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-06-02T15:52:00+03:00 | плечо B, из порта | перевозчик отменил обратный трансфер."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-06-02T15:52:00+03:00 | плечо B, из порта | перевозчик отменил обратный трансфер."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "value": "2026-06-02T13:13:04+03:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Received by supplier: 2026-06-02T13:13:04+03:00",
+                "Отказываемся только от поездки из порта, плечо B по MR-414. Назад доберёмся сами."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "value": "2026-06-02T15:52:00+03:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-06-02T15:52:00+03:00 | плечо B, из порта | перевозчик отменил обратный трансфер."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case": {
+      "case_id": "H17",
+      "title": "Один отказ и два времени в SMS",
+      "user_text": "СМС пришло через полчаса после моего письма. Гид говорит, что рейс к тому моменту уже закрыли. Есть ли запись, когда именно рейс отменили?",
+      "requested_fact_keys": [
+        "withdrawal_timing",
+        "cancellation_status"
+      ],
+      "sources": [
+        {
+          "source_id": "d1",
+          "title": "Журнал гида",
+          "kind": "provider_log",
+          "trust": "primary",
+          "text": "2026-11-28T08:54:31+04:00 | маршрут ГР-16 | экскурсию отменили из-за гололёда, посадка закрыта."
+        },
+        {
+          "source_id": "d2",
+          "title": "Карточка исходящих SMS",
+          "kind": "document",
+          "trust": "primary",
+          "text": "Содержание: выход на маршрут ГР-16 отменён. Обратитесь в кассу.\nПередано СМС-оператору: 2026-11-28T09:28:00+04:00\nДоставлено на телефон: 2026-11-28T09:30:04+04:00"
+        },
+        {
+          "source_id": "d3",
+          "title": "Письмо туриста из входящих",
+          "kind": "document",
+          "trust": "primary",
+          "text": "Date: 2026-11-28T08:59:54+04:00\nReceived by supplier: 2026-11-28T09:00:11+04:00\nПрошу отменить моё участие в ГР-16. Я отказываюсь идти по льду."
+        }
+      ]
+    },
+    "probe": {
+      "case_id": "H17",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "before_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Received by supplier: 2026-11-28T09:00:11+04:00",
+                "Прошу отменить моё участие в ГР-16. Я отказываюсь идти по льду."
+              ]
+            },
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Доставлено на телефон: 2026-11-28T09:30:04+04:00"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Содержание: выход на маршрут ГР-16 отменён. Обратитесь в кассу.",
+                "Доставлено на телефон: 2026-11-28T09:30:04+04:00"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "value": "2026-11-28T09:00:11+04:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Received by supplier: 2026-11-28T09:00:11+04:00",
+                "Прошу отменить моё участие в ГР-16. Я отказываюсь идти по льду."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "value": "2026-11-28T09:30:04+04:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Доставлено на телефон: 2026-11-28T09:30:04+04:00",
+                "Содержание: выход на маршрут ГР-16 отменён. Обратитесь в кассу."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    },
+    "reference": {
+      "case_id": "H17",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "after_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Received by supplier: 2026-11-28T09:00:11+04:00",
+                "Прошу отменить моё участие в ГР-16. Я отказываюсь идти по льду."
+              ]
+            },
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-11-28T08:54:31+04:00 | маршрут ГР-16 | экскурсию отменили из-за гололёда, посадка закрыта."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-11-28T08:54:31+04:00 | маршрут ГР-16 | экскурсию отменили из-за гололёда, посадка закрыта."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "value": "2026-11-28T08:54:31+04:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-11-28T08:54:31+04:00 | маршрут ГР-16 | экскурсию отменили из-за гололёда, посадка закрыта."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "value": "2026-11-28T09:00:11+04:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Received by supplier: 2026-11-28T09:00:11+04:00",
+                "Прошу отменить моё участие в ГР-16. Я отказываюсь идти по льду."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  }
+]

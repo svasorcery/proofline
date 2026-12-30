@@ -1,0 +1,14 @@
+{
+  "protected_files_unchanged": true,
+  "protected_files_verified": 1336,
+  "protected_container_states_unchanged": true,
+  "protected_containers_verified": 73,
+  "checked_volume_contents_unchanged": true,
+  "checked_volume_fingerprints": {
+    "proofline-db-1": "b7d71cef11495752317e7597f383b94143c12f82e75eec5a1f0e47a6572d31fb",
+    "proofline-live-stage4-v34-acceptance-20261124-db-1": "a38f534a3a5abf95220dfa4c113495c39c7eeda5d24482f13b4525640a17968c",
+    "proofline-live-stage5-v56-guest-control-20261126-db-1": "8cf9e9efa23a7debfac4e84f001ce28a4b58cbc9dec76d356b503a3ef6a37411",
+    "proofline-live-stage4-gpt-oss-20b-v05-fact-20261125-db-1": "a4740393c6ee7d39cacfe3998af9d1a26c426710f5741a68a158369fb079cc2e",
+    "proofline-live-stage4-v38-acceptance-20261124-db-1": "ecb087ba5ac24bb79076573d6df59680177b619bf01f231c5cdacf16d189ab08"
+  }
+}

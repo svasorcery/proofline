@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from proofline.domain.assembly import FactKey
 
-type SourceKind = Literal["document", "provider_log", "payment_ledger"]
+type SourceKind = Literal["document", "provider_log", "payment_ledger", "guest_message"]
 
 
 class SourceReference(BaseModel):
@@ -56,6 +56,8 @@ class ValidationContext(BaseModel):
     )
 
     case_id: str = Field(min_length=1)
+    user_text: str = ""
+    booking_id: str | None = None
     requested_fact_keys: tuple[FactKey, ...]
     sources: tuple[SourceSnapshot, ...]
     catalog: tuple[SourceReference, ...]

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofline · Сессия оператора</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f4;color:#202829;font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:24px}header,.bar,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:2px solid #37675f}h1{font-size:1.55rem}h2{font-size:1.15rem}
+button,select,input,textarea{font:inherit;max-width:100%}button{padding:5px 12px;cursor:pointer}
+button.primary{background:#215c52;color:white;border:1px solid #215c52;border-radius:4px;padding:9px 16px}
+.grid{display:grid;grid-template-columns:minmax(260px, .85fr) minmax(330px,1.2fr);gap:20px}
+section,fieldset,details.source{background:white;border:1px solid #d5d9d5;border-radius:5px;margin:10px 0;padding:12px}
+legend{font-weight:650}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}
+textarea{width:100%;min-height:4em}.fragment{border-left:3px solid #becbc7;padding-left:8px;margin:10px 0}
+label{display:block;margin:7px 0}small{color:#425651}button:focus-visible,summary:focus-visible{outline:3px solid #bb650a}
+@media(max-width:740px){.grid{display:block}main{padding:12px}}
+</style>
+<main><header><h1>Разбор обращения</h1><span id="progress"></span></header>
+<div id="gate"></div><div id="work" hidden></div></main>
+<script id="data" type="application/json">__STUDY_DATA__</script>
+<script>
+"use strict";
+const study = JSON.parse(document.getElementById("data").textContent);
+const gate = document.getElementById("gate"), work = document.getElementById("work");
+const key = study.version + "-session-" + study.group;
+const names = {
+  alternative_acceptance:"Согласие на альтернативу", withdrawal_timing:"Получение отказа относительно отмены",
+  cancellation_status:"Отмена поставщиком", payment_outcome:"Исход платежа",
+  confirmed:"Подтверждено", conditional:"Согласие с условием", not_accepted:"Отклонено",
+  unconfirmed:"Нет подтверждения", before_supplier_cancel:"До отмены", after_supplier_cancel:"После отмены",
+  refund_settled:"Возврат зачислен", refund_pending:"Запрос возврата передан", authorization_release:"Снят резерв",
+  alternative_offered:"Предложена альтернатива", customer_replied:"Отправлен ответ клиента",
+  alternative_accepted:"Получено безусловное согласие", payment_captured:"Средства списаны",
+  refund_initiated:"Запрошен возврат", authorization_released:"Снят резерв", customer_withdrawal:"Получен отказ клиента",
+  supplier_cancelled:"Бронирование отменено", provider_log:"Журнал поставщика",
+  payment_ledger:"Платёжный журнал", document:"Документ", query_provider:"Прочитан журнал поставщика",
+  query_payment:"Прочитан платёжный журнал", read_source:"Прочитан документ", ask_user:"Предложено уточнение",
+  stop:"Проверки завершены"
+};
+function node(tag, parent, text) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (parent) parent.append(n);
+  return n;
+}
+function button(parent, text, fn, primary=false) {
+  const b = node("button",parent,text);
+  if (primary) b.className = "primary";
+  b.onclick = fn;
+  return b;
+}
+function select(parent, label, options, value, change) {
+  const wrap = node("label",parent,label + " ");
+  const el = node("select",wrap);
+  for (const [id, title] of [["","Выберите…"], ...options]) {
+    node("option",el,title).value = id;
+  }
+  el.value = value;
+  el.onchange = () => change(el.value);
+  return el;
+}
+function choices(list) { return list.map(k => [k,names[k]]); }
+let session, trial, card, files, opened, started = null, active = 0, result;
+function save() { localStorage.setItem(key,JSON.stringify(session)); }
+function exportFile() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(session,null,2)], {type:"application/json"}));
+  const link = node("a",null);
+  link.href = url;
+  link.download = "proofline-session-" + study.group + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+function lobby() {
+  work.hidden = true;
+  gate.replaceChildren();
+  const count = session.rows.length;
+  document.getElementById("progress").textContent = "Группа " + study.group + " · сохранено " + count + " из 6";
+  if (session.interrupted) {
+    node("p",gate,"Страница была закрыта во время разбора. Сообщите ведущему о прерывании. Эту сессию нельзя включать в парное сравнение.");
+    button(gate,"Скачать частичную запись",exportFile);
+  } else if (count === study.trials.length) {
+    node("p",gate,"Все решения сохранены в этом браузере. Скачайте файл для ведущего.");
+    button(gate,"Скачать результаты",exportFile,true);
+  } else {
+    node("p",gate,"Прочитайте материалы, заполните или исправьте карточку и сверьте итог правил. Добавляйте дословные фрагменты из источников. У события должны быть основание и время с часовым поясом. Выберите все подтверждения, которые ещё нужны.");
+    node("p",gate,"Время идёт от открытия обращения до сохранения решения. Нажимайте «Пауза» перед перерывом. Закрывать страницу можно между обращениями.");
+    const policy = node("details",gate);
+    node("summary",policy,"Учебная политика и значения полей");
+    node("pre",policy,study.policy);
+    button(gate,"Открыть обращение",begin,true);
+  }
+}
+function begin() {
+  session.interrupted = true;
+  save();
+  trial = study.trials[session.rows.length];
+  card = structuredClone(trial.card);
+  files = [...trial.case.initial_sources, ...trial.case.sources];
+  active = 0; opened = [];
+  work.replaceChildren();
+  const top = node("div",work); top.className = "bar";
+  node("h2",top,trial.case.title);
+  button(top,"Пауза",pause);
+  const grid = node("div",work); grid.className = "grid";
+  const left = node("div",grid);
+  node("p",left,trial.case.user_text);
+  for (const [i,s] of files.entries()) {
+    const item = node("details",left);
+    item.className = "source";
+    node("summary",item,(i+1) + ". " + names[s.kind] + " · " + (s.trust === "primary" ? "первичный" : "справочный"));
+    node("pre",item,s.text);
+    item.ontoggle = () => { if (item.open) opened.push(s.id); };
+  }
+  if (trial.path.length) {
+    const path = node("details",left);
+    node("summary",path,"Выбранные моделью проверки");
+    for (const step of trial.path) {
+      const idx = files.findIndex(s => s.id === step.source);
+      node("p",path,names[step.action] + (idx >= 0 ? " · источник " + (idx+1) : "") + ". " + step.reason + " " + step.question);
+    }
+  }
+  const policy = node("details",left);
+  node("summary",policy,"Учебная политика");
+  node("pre",policy,study.policy);
+  const right = node("div",grid);
+  node("h2",right,"Факты и основания");
+  for (const f of card.facts) {
+    const box = node("fieldset",right);
+    node("legend",box,names[f.key]);
+    select(box,"Значение",choices(study.values[f.key]),f.value,v => {f.value=v; updateResult();});
+    fragments(box,f.evidence);
+  }
+  node("h2",right,"Существенные события");
+  const timeline = node("div",right);
+  function eventRow(e) {
+    const box = node("fieldset",timeline);
+    select(box,"Событие",choices(study.events),e.event_type,v => {e.event_type=v;});
+    const label = node("label",box,"Время с часовым поясом ");
+    const at = node("input",label); at.size=30; at.value=e.at; at.oninput=() => {e.at=at.value.trim();};
+    fragments(box,e.evidence);
+    button(box,"Убрать событие",() => {card.timeline.splice(card.timeline.indexOf(e),1); box.remove();});
+  }
+  card.timeline.forEach(eventRow);
+  button(right,"Добавить событие",() => {
+    const e = {event_type:"",at:"",evidence:[]};
+    card.timeline.push(e); eventRow(e);
+  });
+  const req = node("fieldset",right); node("legend",req,"Какие подтверждения запросить");
+  for (const [id,title] of Object.entries(study.requests)) {
+    const label = node("label",req);
+    const check = node("input",label); check.type="checkbox"; check.checked=card.requests.includes(id);
+    check.onchange = () => {
+      card.requests = card.requests.filter(k => k !== id);
+      if (check.checked) card.requests.push(id);
+      updateResult();
+    };
+    label.append(" "+title);
+  }
+  result = node("p",right); updateResult();
+  button(right,"Сохранить решение",finish,true);
+  resume();
+}
+function fragments(parent, list) {
+  const container = node("div",parent);
+  function add(e) {
+    const row = node("div",container); row.className = "fragment";
+    select(row,"Источник",files.map((s,i) => [s.id,(i+1)+". "+names[s.kind]]),e.source_id,v => {e.source_id=v;});
+    const label = node("label",row,"Дословная цитата");
+    const text = node("textarea",label); text.value=e.quote; text.oninput=() => {e.quote=text.value;};
+    button(row,"Убрать цитату",() => {list.splice(list.indexOf(e),1); row.remove();});
+  }
+  list.forEach(add);
+  button(parent,"Добавить цитату",() => {const e={source_id:"",quote:""}; list.push(e); add(e);});
+}
+function updateResult() {
+  const incomplete = card.facts.some(f => study.incomplete.includes(f.value));
+  result.textContent = "Итог правил · " + (incomplete || card.requests.length ? "требуется подтверждение" : "факты готовы для дальнейшей обработки");
+}
+function resume() {
+  gate.hidden=true; work.hidden=false; started=performance.now();
+}
+function stopClock() {
+  active += performance.now()-started; started=null;
+}
+function pause() {
+  if (started === null) return;
+  stopClock(); work.hidden=true; gate.hidden=false; gate.replaceChildren();
+  button(gate,"Продолжить разбор",resume,true);
+}
+document.addEventListener("visibilitychange",() => {if (document.hidden) pause();});
+function finish() {
+  stopClock();
+  session.rows.push({case_id:trial.case.id,arm:trial.arm,active_ms:Math.round(active),opened,card});
+  session.interrupted=false; save(); gate.hidden=false; lobby();
+}
+try {
+  session = JSON.parse(localStorage.getItem(key)) || {version:study.version,group:study.group,rows:[],interrupted:false};
+  save(); lobby();
+} catch {
+  gate.textContent="Браузер не разрешил локальное сохранение. Откройте этот файл в обычном окне с доступным хранилищем.";
+}
+</script></html>

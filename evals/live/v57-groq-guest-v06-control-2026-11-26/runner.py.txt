@@ -1,0 +1,258 @@
+"""One reserved Groq POST through the installed guest HTTP workflow."""
+
+import copy
+import json
+import re
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
+from proofline.api.app import create_app
+from proofline.application.errors import ApplicationError
+from proofline.application.guest_live import admit_guest_live
+from proofline.application.state import case_or_404, current_input, read_session
+from proofline.config import Settings
+from proofline.domain.inputs import canonical_json, json_digest
+from proofline.persistence.database import open_database
+from proofline.persistence.models import AnalysisRun, Case, GuestSession
+from proofline.providers.factory import create_live_provider
+from proofline.providers.replay import ReplayCatalog, recorded_input
+
+OUT = Path('/archive')
+CONDITION = 'full-V06'
+CASE = 'V06'
+FOLDER = OUT / CONDITION
+MODEL = 'openai/gpt-oss-20b'
+URL = 'https://api.groq.com/openai/v1/chat/completions'
+
+
+def now():
+    return datetime.now(UTC).isoformat()
+
+
+def write(path, value):
+    temporary = path.with_suffix('.tmp')
+    temporary.write_text(json.dumps(value, ensure_ascii=True, indent=2) + '\n', encoding='utf-8')
+    temporary.replace(path)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8-sig'))
+
+
+class OnePost(httpx.AsyncBaseTransport):
+    def __init__(self):
+        self.expected = None
+        self.transport = httpx.AsyncHTTPTransport(retries=0)
+
+    async def handle_async_request(self, request):
+        actual = json.loads(request.content)
+        assert request.method == 'POST' and str(request.url) == URL
+        assert self.expected is not None and canonical_json(actual) == canonical_json(self.expected)
+        assert actual['model'] == MODEL and actual['max_completion_tokens'] == 1000
+        assert actual['reasoning_effort'] == 'low' and actual['n'] == 1
+        assert actual['response_format']['json_schema']['strict'] is True
+        path = FOLDER / 'wire.json'
+        receipt = {'sent_at': now(), 'request_sha256': json_digest(actual)}
+        # An O_EXCL reservation on the mounted archive is retained even if the
+        # response is lost or the process exits before receiving it.
+        with path.open('x', encoding='utf-8') as claim:
+            json.dump(receipt, claim)
+        try:
+            response = await self.transport.handle_async_request(request)
+        except (httpx.TransportError, TimeoutError) as error:
+            write(path, {**receipt, 'network_error_type': type(error).__name__})
+            raise
+        headers = {
+            name: value
+            for name, value in response.headers.items()
+            if (name.startswith('x-ratelimit-') or name == 'retry-after')
+            and re.fullmatch(r'[0-9.dhms]{1,32}', value)
+        }
+        receipt.update(http_status=response.status_code, rate_limit_headers=headers)
+        request_id = response.headers.get('x-request-id', '')
+        if re.fullmatch(r'req_[A-Za-z0-9_-]{1,90}', request_id):
+            receipt['provider_request_id'] = request_id
+        write(path, receipt)
+        return response
+
+    async def aclose(self):
+        await self.transport.aclose()
+
+
+def get(client, url):
+    response = client.get(url)
+    response.raise_for_status()
+    return response.json()
+
+
+def verify_v55_request(request):
+    reference = read(Path('/reference-v55-request.json'))
+    sent = copy.deepcopy(request)
+    actual_input = json.loads(sent['messages'][1]['content'])
+    reference_input = json.loads(reference['messages'][1]['content'])
+    assert actual_input['case_id'] != reference_input['case_id'] == 'V06'
+    actual_case_id = actual_input['case_id']
+    actual_input['case_id'] = reference_input['case_id']
+    ids = {}
+    for current, old in zip(actual_input['catalog'], reference_input['catalog'], strict=True):
+        assert current['case_id'] == actual_case_id and old['case_id'] == 'V06'
+        assert current['version_id'] != old['version_id']
+        current['case_id'] = old['case_id']
+        current['version_id'] = old['version_id']
+        for current_line, old_line in zip(current['citation_lines'], old['citation_lines'], strict=True):
+            assert current_line['text'] == old_line['text']
+            if old_line['citation_id'] is not None:
+                assert current_line['citation_id'] and current_line['citation_id'] != old_line['citation_id']
+                ids[current_line['citation_id']] = old_line['citation_id']
+                current_line['citation_id'] = old_line['citation_id']
+    assert len(ids) == 7 and actual_input == reference_input
+    sent['messages'][1]['content'] = reference['messages'][1]['content']
+    representation = canonical_json(sent['response_format'])
+    for new_id, previous_id in ids.items():
+        representation = representation.replace(new_id, previous_id)
+    sent['response_format'] = json.loads(representation)
+    assert sent == reference, 'Guest request differs from the successful v55 beyond local IDs'
+
+
+def main():
+    base = Settings(_env_file=None)
+    unset_key = base.selected_api_key
+    assert base.guest_mode and not base.live_enabled
+    assert unset_key is None or not unset_key.get_secret_value().strip()
+    assert urlsplit(base.database_url).hostname == 'db'
+    quota = read(OUT / 'quota-console.json')
+    assert quota['plan'] == 'Free' and quota['model'] == MODEL
+    assert quota['project'] == 'Default Project' and not quota['custom_project_limits']
+    assert quota['configured_limits'] == {
+        'requests_per_minute': 30, 'requests_per_day': 1000,
+        'tokens_per_minute': 8000, 'tokens_per_day': 200000,
+    }
+    observed = datetime.fromisoformat(quota['observed_at'])
+    assert 0 <= (datetime.now(UTC) - observed).total_seconds() <= 3600
+    assert quota['daily_chart_utc']['conservative_token_upper_bound'] + 8000 <= 200000
+    assert quota['daily_chart_utc']['conservative_request_upper_bound'] + 1 <= 1000
+    gate = read(OUT / 'source-scope.json')
+    assert gate['attempt_budget'] == 1 and gate['approved_budget_usd'] == 0
+    assert gate['fixture'] == CASE and gate['expected_provider_profile'] == 'assembly-citation-ids-v1'
+    key = sys.stdin.readline().strip()
+    assert re.fullmatch(r'gsk_[A-Za-z0-9_-]{16,}', key), 'Saved Groq credential unavailable'
+    options = base.model_dump()
+    options.update(live_enabled=True, llm_provider='groq', llm_model=MODEL,
+                   groq_reasoning_effort='low', model_max_output_tokens=1000)
+    settings = Settings(_env_file=None, llm_api_key=key, **options)
+    del key
+    assert settings.groq_prompt_profile == 'v3.2'
+    db = open_database(settings.database_url)
+    catalog = ReplayCatalog(settings.fixtures_dir)
+    guard = OnePost()
+    provider = create_live_provider(settings, transport=guard)
+    app = create_app(settings, database=db, provider=catalog, live_provider=provider)
+    try:
+        with db.sessions() as session:
+            assert all(session.scalar(select(func.count()).select_from(model)) == 0
+                       for model in (AnalysisRun, Case, GuestSession))
+        with TestClient(app, base_url=settings.app_origin) as a, TestClient(app, base_url=settings.app_origin) as b:
+            prefix = '/api/v1'
+            assert a.get(f'{prefix}/cases').status_code == 401
+            for client in (a, b):
+                response = client.post(f'{prefix}/guest-session', headers={'Origin': settings.app_origin})
+                assert response.status_code == 204
+            a_cases, b_cases = (get(client, f'{prefix}/cases')['items'] for client in (a, b))
+            assert len(a_cases) == len(b_cases) == 6
+            assert {row['id'] for row in a_cases}.isdisjoint(row['id'] for row in b_cases)
+            template = next(case for case in catalog.cases if case.input.case_id == CASE)
+            target = next(row for row in a_cases if row['title'] == template.title)
+            guest_id = app.state.guest_sessions.resolve(a.cookies['proofline_guest'])
+            other_guest = app.state.guest_sessions.resolve(b.cookies['proofline_guest'])
+            assert guest_id is not None and other_guest is not None and guest_id != other_guest
+            case_id = target['id']
+            endpoint = f'{prefix}/cases/{case_id}'
+            assert b.get(endpoint).status_code == 404
+            assert b.get(f'{endpoint}/runs').status_code == 404
+            caps = get(a, f'{prefix}/capabilities')
+            assert caps['live_available'] and caps['live_provider'] == 'groq' and caps['live_model'] == MODEL
+            assert caps['default_mode'] == 'replay'
+            with read_session(db) as session:
+                case = case_or_404(session, case_id, guest_id=guest_id)
+                assert case.fixture_case_id == CASE and case.version == target['version']
+                snapshot = current_input(session, case)
+                assert catalog.options(recorded_input(snapshot, CASE))
+            prepared = provider.prepare(snapshot)
+            assert prepared.generation_profile['provider_schema_version'] == 'assembly-citation-ids-v1'
+            assert 'authorization_release' in prepared.generation_profile['reviewed_citation_rules_v1']
+            verify_v55_request(prepared.request)
+            guard.expected = prepared.request
+            assert prepared.generation_profile['max_retries'] == 0
+            assert prepared.generation_profile['request_sha256'] == json_digest(guard.expected)
+            FOLDER.mkdir(exist_ok=False)
+            write(FOLDER / 'request.json', guard.expected)
+            request_template = copy.deepcopy(guard.expected)
+            request_template['messages'][1]['content'] = ''
+            write(OUT / 'request-template.json', request_template)
+            write(OUT / 'preflight.json', {'fixture_case_id': CASE, 'request_sha256': json_digest(guard.expected),
+                 'isolated_guests': 2, 'cases_per_guest': 6, 'live_provider': 'groq',
+                 'model': MODEL, 'configured_prompt_profile': settings.groq_prompt_profile,
+                 'effective_request_profile': prepared.generation_profile['request_profile'],
+                 'effective_prompt_version': prepared.generation_profile['prompt_version'],
+                 'matches_v55_except_guest_ids': True, 'model_calls': 0})
+
+            payload = {'mode': 'live', 'expected_case_version': target['version']}
+            idempotency_key = 'groq-free-guest-v57-v06-20261126'
+            ledger = {'max_requests': 1, 'approved_budget_usd': 0, 'attempts': [{
+                'condition': CONDITION, 'case_id': case_id, 'idempotency_key': idempotency_key,
+                'started_at': now(), 'request': payload,
+            }], 'stopped': False}
+            with (OUT / 'ledger.json').open('x', encoding='utf-8') as claim:
+                json.dump(ledger, claim)
+            try:
+                result = a.post(f'{endpoint}/runs', json=payload, headers={
+                    'Origin': settings.app_origin, 'Idempotency-Key': idempotency_key})
+                ledger['attempts'][0]['application_http_status'] = result.status_code
+                if result.status_code == 201:
+                    run = result.json()
+                else:
+                    rows = get(a, f'{endpoint}/runs')
+                    assert len(rows) == 1, 'No unique committed analysis after the request'
+                    run = rows[0]
+                write(FOLDER / 'run.json', run)
+                assert run['generation_profile']['guest_live'] is True
+                assert run['generation_profile']['request_sha256'] == json_digest(guard.expected)
+                assert run['case_id'] == case_id and run['snapshot'] == snapshot.model_dump(mode='json')
+                assert b.get(f"{prefix}/runs/{run['id']}").status_code == 404
+                if run['status'] == 'succeeded':
+                    proposal_url = f"{prefix}/proposals/{run['proposal_revision_id']}"
+                    assert b.get(proposal_url).status_code == 404
+                    card = get(a, proposal_url)
+                    assert card['case_id'] == case_id and card['snapshot'] == run['snapshot']
+                    assert card['decision'] is None and card['analysis_run_id'] == run['id']
+                    write(FOLDER / 'proposal.json', card)
+                # SQL-only check. No second POST to a Live route or to Groq.
+                try:
+                    with db.sessions.begin() as session:
+                        admit_guest_live(session, other_guest)
+                except ApplicationError as error:
+                    assert error.code == 'GUEST_LIVE_RATE_LIMITED' and error.details['limit'] == 'cooldown'
+                    write(OUT / 'guest-isolation-and-budget.json', {
+                        'cross_guest_case_and_run_status': 404, 'direct_sql_cooldown_check': error.details,
+                        'live_posts_to_application': 1,
+                        'cross_guest_proposal_status': 404 if run['status'] == 'succeeded' else None,
+                    })
+                else:
+                    raise AssertionError('Expected a shared cooldown reservation')
+                print(json.dumps({'run': run['status'], 'error': run['error'], 'usage': run['usage']}, ensure_ascii=True))
+            finally:
+                ledger['stopped'] = True
+                ledger['attempts'][0]['finished_at'] = now()
+                write(OUT / 'ledger.json', ledger)
+    finally:
+        db.dispose()
+
+
+if __name__ == '__main__':
+    main()

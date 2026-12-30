@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "case_id": "V01",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "f9a88d5b726a4d4b",
+              "quote": "Подтверждаю перенос на выезд в 18:20."
+            },
+            {
+              "source_id": "f9a88d5b726a4d4b",
+              "quote": "Этот вариант мне подходит, оформляйте."
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "at": "2026-08-14T09:10:00+03:00",
+          "source_id": "5b910f89ca134035",
+          "quote": "Отправлено: 2026-08-14T09:10:00+03:00\nМожем предложить выезд в 18:20 вместо 16:00, с тем же местом посадки."
+        },
+        {
+          "event_type": "customer_replied",
+          "at": "2026-08-14T09:34:00+03:00",
+          "source_id": "f9a88d5b726a4d4b",
+          "quote": "Date: 2026-08-14T09:34:00+03:00\nПодтверждаю перенос на выезд в 18:20."
+        },
+        {
+          "event_type": "alternative_accepted",
+          "at": "2026-08-14T09:36:00+03:00",
+          "source_id": "f9a88d5b726a4d4b",
+          "quote": "Received by supplier: 2026-08-14T09:36:00+03:00\nПодтверждаю перенос на выезд в 18:20."
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "next_step": "none",
+      "question": ""
+    }
+  ]
+}

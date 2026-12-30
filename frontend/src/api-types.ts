@@ -816,7 +816,7 @@ export interface components {
             trust: components["schemas"]["Trust"];
         };
         /** @enum {string} */
-        SourceKind: "document" | "provider_log" | "payment_ledger";
+        SourceKind: "document" | "provider_log" | "payment_ledger" | "guest_message";
         /** SourcePatch */
         SourcePatch: {
             current_version_id?: components["schemas"]["Nonblank"] | null;

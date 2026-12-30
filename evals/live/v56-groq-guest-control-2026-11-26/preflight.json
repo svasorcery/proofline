@@ -1,0 +1,10 @@
+{
+  "fixture_case_id": "V06",
+  "request_sha256": "45fcb95709c9295c14175f5ae611373d3c855793db50ba6eba0d5a88c40aad74",
+  "isolated_guests": 2,
+  "cases_per_guest": 6,
+  "live_provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "prompt_profile": "v3.2",
+  "model_calls": 0
+}

@@ -1,0 +1,15 @@
+{
+  "head": "d6deba13feaa94693dab1bf46af70d270b852907",
+  "working_tree_changes": [
+    "docs/guest-demo.md",
+    "src/proofline/providers/citation_rule_bindings.py",
+    "src/proofline/providers/groq_chat.py",
+    "tests/postgres/test_guest_live_limits.py"
+  ],
+  "attempt_budget": 1,
+  "approved_budget_usd": 0,
+  "fixture": "V06",
+  "expected_provider_profile": "assembly-citation-ids-v1",
+  "reference_run": "v55",
+  "comparison_run": "v56"
+}

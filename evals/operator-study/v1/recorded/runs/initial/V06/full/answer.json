@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "case_id": "V06",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "authorization_release",
+          "evidence": [
+            {
+              "source_id": "5f5576cbae5e40c6",
+              "quote": "2026-06-22T16:43:00+03:00 | auth.reverse | банк снял резерв по исходной авторизации"
+            },
+            {
+              "source_id": "5f5576cbae5e40c6",
+              "quote": "В связанных записях этой оплаты: запросов capture нет; строк в реестре списаний нет; запросов return.submit нет."
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "845cff973bd4435d",
+              "quote": "2026-06-22T16:40:00+03:00 — бронирование отменено поставщиком, исполнение прекращено."
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "at": "2026-06-22T16:40:00+03:00",
+          "source_id": "845cff973bd4435d",
+          "quote": "2026-06-22T16:40:00+03:00 — бронирование отменено поставщиком, исполнение прекращено."
+        },
+        {
+          "event_type": "authorization_released",
+          "at": "2026-06-22T16:43:00+03:00",
+          "source_id": "5f5576cbae5e40c6",
+          "quote": "2026-06-22T16:43:00+03:00 | auth.reverse | банк снял резерв по исходной авторизации"
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "next_step": "none",
+      "question": ""
+    }
+  ]
+}

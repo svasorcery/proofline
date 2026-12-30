@@ -42,11 +42,12 @@ def test_recorded_outputs_use_only_the_public_runtime_contract(
                 "acceptance_fact_event_conflict",
                 "repeated_snapshot_lookup",
             }
+        elif condition == "full/V02":
+            assert [issue.code for issue in result.issues] == ["support_form_send_missing"]
         else:
             assert result.issues == (), (condition, result.issues)
         assert payload == original
     assert len(states) == 9
     assert states["full/V04"] == "blocked_for_approval"
-    # Structural validity cannot detect V02's semantic omission from reference answers.
-    assert states["full/V02"] == "needs_operator_review"
-    assert list(states.values()).count("needs_operator_review") == 8
+    assert states["full/V02"] == "blocked_for_approval"
+    assert list(states.values()).count("needs_operator_review") == 7

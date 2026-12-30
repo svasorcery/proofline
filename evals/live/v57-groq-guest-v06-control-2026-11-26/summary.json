@@ -1,0 +1,75 @@
+{
+  "provider_attempts": 1,
+  "retries": 0,
+  "approved_budget_usd": 0,
+  "account_tier": "Free as confirmed in GroqCloud Console",
+  "technical_passes": 1,
+  "quality_passes": 0,
+  "case": {
+    "fixture_case_id": "V06",
+    "technical_pass": true,
+    "provider_http_status": 200,
+    "quality_pass": false,
+    "error": null,
+    "usage": {
+      "queue_time": 0.209850933,
+      "total_time": 0.840443393,
+      "prompt_time": 0.216307385,
+      "total_tokens": 4586,
+      "prompt_tokens": 3972,
+      "completion_time": 0.624136008,
+      "completion_tokens": 614,
+      "completion_tokens_details": {
+        "reasoning_tokens": 448
+      }
+    },
+    "provider_error_code": null,
+    "provider_error_stage": null,
+    "provider_output_field_diagnostics": null,
+    "matches_v55_card_except_guest_id": false,
+    "all_citations_bound_to_guest_source_versions": true,
+    "reference_checks": {
+      "case_id": "V06",
+      "runtime_valid": true,
+      "runtime_issues": [],
+      "facts_exact": true,
+      "evidence_complete": false,
+      "timeline_complete": false,
+      "followup_complete": true,
+      "readiness_ok": true,
+      "pack_pass": false,
+      "facts": [
+        {
+          "key": "cancellation_status",
+          "value_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "key": "payment_outcome",
+          "value_ok": true,
+          "evidence_ok": false
+        }
+      ],
+      "missing_events": [
+        "authorization_released"
+      ],
+      "unsupported_event_indices": [],
+      "missing_requirements": [],
+      "extra_requirements": []
+    },
+    "blocking_issues": [],
+    "payment_facts": [
+      {
+        "key": "payment_outcome",
+        "value": "authorization_release"
+      },
+      {
+        "key": "cancellation_status",
+        "value": "confirmed"
+      }
+    ],
+    "event_types": [
+      "supplier_cancelled"
+    ]
+  }
+}

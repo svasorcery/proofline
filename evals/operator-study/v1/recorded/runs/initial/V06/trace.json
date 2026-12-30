@@ -1,0 +1,39 @@
+[
+  {
+    "plan": {
+      "case_id": "V06",
+      "action": "query_payment",
+      "locator": "8a716dd4c8a2434d",
+      "question": "",
+      "reason": "Нужно подтвердить исход карточной операции."
+    },
+    "observation": {
+      "action": "query_payment",
+      "locator": "8a716dd4c8a2434d",
+      "allowed": true,
+      "source": {
+        "text": "2026-06-22T15:52:00+03:00 | auth.open | банк одобрил резерв по карте\n2026-06-22T16:43:00+03:00 | auth.reverse | банк снял резерв по исходной авторизации\nВ связанных записях этой оплаты: запросов capture нет; строк в реестре списаний нет; запросов return.submit нет.",
+        "locator": "8a716dd4c8a2434d",
+        "kind": "payment_ledger",
+        "id": "5f5576cbae5e40c6",
+        "trust": "primary"
+      }
+    }
+  },
+  {
+    "plan": {
+      "case_id": "V06",
+      "action": "stop",
+      "locator": null,
+      "question": "",
+      "reason": "Отмена и исход карточной операции подтверждены первичными источниками."
+    },
+    "observation": {
+      "action": "stop",
+      "locator": null,
+      "allowed": true,
+      "question": "",
+      "source": null
+    }
+  }
+]

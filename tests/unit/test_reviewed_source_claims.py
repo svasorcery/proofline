@@ -60,7 +60,14 @@ def test_validation_blocks_unsupported_claims_even_without_the_decoder(recording
     assert validation.result == "blocked_for_approval"
     assert issue in {row["code"] for row in validation.issues}
     disabled, _, _ = recording(case_id, enabled=False)
-    assert _validation(disabled, run["snapshot"], body).issues == []
+    # Even without reviewed-evidence decoding, the current validator cannot
+    # infer receipt of the original withdrawal from a support form (V02).
+    base = _validation(disabled, run["snapshot"], body)
+    if case_id == "V02":
+        assert base.result == "blocked_for_approval"
+        assert [row["code"] for row in base.issues] == ["withdrawal_order_unverified"]
+    else:
+        assert base.issues == []
 
 
 @pytest.mark.parametrize("case_id", ["V02", "V05", "V06"])

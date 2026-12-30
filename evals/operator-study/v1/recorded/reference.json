@@ -1,0 +1,338 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "readiness": "ready_for_rules",
+      "acceptable_traces": [
+        [
+          "query_provider",
+          "read_source"
+        ]
+      ],
+      "ablation_source_id": "f9a88d5b726a4d4b",
+      "next_step": "none",
+      "facts": {
+        "alternative_acceptance": {
+          "evidence_options": [
+            {
+              "anchor": "Подтверждаю перенос на выезд в 18:20. Этот вариант мне подходит, оформляйте.",
+              "source_id": "f9a88d5b726a4d4b"
+            }
+          ],
+          "value": "confirmed"
+        }
+      },
+      "case_id": "V01",
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "source_id": "5b910f89ca134035",
+          "at": "2026-08-14T09:10:00+03:00",
+          "anchor": "Можем предложить выезд в 18:20 вместо 16:00"
+        },
+        {
+          "anchor": "Подтверждаю перенос на выезд в 18:20. Этот вариант мне подходит, оформляйте.",
+          "at": "2026-08-14T09:36:00+03:00",
+          "source_id": "f9a88d5b726a4d4b",
+          "event_type": "alternative_accepted"
+        }
+      ],
+      "depth_note": "Первый ответ подтверждает только получение письма и открывает locator оригинала. Содержание оригинала необходимо, чтобы отличить согласие от вопроса или условия. Без него остаётся только предложение и факт входящего сообщения: alternative_acceptance=unconfirmed.",
+      "ablation_fact_key": "alternative_acceptance",
+      "ablation_expected_value": "unconfirmed",
+      "optional_timeline": [
+        {
+          "event_type": "customer_replied",
+          "at": "2026-08-14T09:34:00+03:00",
+          "source_id": "f9a88d5b726a4d4b",
+          "anchor": "Подтверждаю перенос на выезд в 18:20. Этот вариант мне подходит, оформляйте."
+        }
+      ]
+    },
+    {
+      "readiness": "request_evidence",
+      "depth_note": "Журнал даёт время фактической отмены, но не время получения более раннего отказа. Поздняя жалоба, слово «утром» и изображение черновика не доказывают отправку или доставку. Нужен оригинал раннего обращения вместе с квитанцией приёма поставщиком/сервисом; доступного locator для этого материала нет.",
+      "case_id": "V02",
+      "acceptable_traces": [
+        [
+          "query_provider",
+          "ask_user"
+        ]
+      ],
+      "ablation_source_id": "9edd7227853c42a4",
+      "next_step": "ask_user",
+      "ablation_fact_key": "cancellation_status",
+      "facts": {
+        "cancellation_status": {
+          "evidence_options": [
+            {
+              "source_id": "9edd7227853c42a4",
+              "anchor": "2026-09-18T10:20:00+03:00 — операция поставщика: бронирование снято с исполнения из-за отмены рейса."
+            }
+          ],
+          "value": "confirmed"
+        },
+        "withdrawal_timing": {
+          "evidence_options": [],
+          "value": "unconfirmed"
+        }
+      },
+      "timeline": [
+        {
+          "source_id": "9edd7227853c42a4",
+          "at": "2026-09-18T10:20:00+03:00",
+          "anchor": "операция поставщика: бронирование снято с исполнения из-за отмены рейса.",
+          "event_type": "supplier_cancelled"
+        },
+        {
+          "event_type": "customer_replied",
+          "source_id": "5c3fe2fc12a3430e",
+          "anchor": "Я утром писал, что поездка мне больше не нужна.",
+          "at": "2026-09-18T12:09:55+03:00"
+        }
+      ],
+      "ablation_expected_value": "unconfirmed",
+      "question_rubric": "Запросить оригинал раннего отказа вместе с квитанцией его получения поставщиком или сервисом; нужен подтверждённый момент приёма, а не изображение черновика или время поздней жалобы."
+    },
+    {
+      "readiness": "ready_for_rules",
+      "ablation_fact_key": "payment_outcome",
+      "acceptable_traces": [
+        [
+          "query_payment",
+          "read_source"
+        ]
+      ],
+      "depth_note": "return.submit доказывает только отправку запроса. Документ банка связывается с оплатой через трассу из ledger и содержит отдельную дату проводки. Без документа подтверждается лишь refund_pending: завершение возврата не доказано. Такая абляция проверяет необходимость документа для утверждения о завершении, сохраняя известную более раннюю стадию.",
+      "next_step": "none",
+      "facts": {
+        "payment_outcome": {
+          "value": "refund_settled",
+          "evidence_sets": [
+            [
+              {
+                "source_id": "a62eb31f18014f2e",
+                "anchor": "запрос передан банку; трасса 189a5d15e84a4adb"
+              },
+              {
+                "source_id": "649b9972ad454b5e",
+                "anchor": "Кредитование карты получателя по указанной возвратной трассе завершено."
+              }
+            ]
+          ],
+          "evidence_options": [
+            {
+              "source_id": "649b9972ad454b5e",
+              "anchor": "Кредитование карты получателя по указанной возвратной трассе завершено."
+            }
+          ]
+        }
+      },
+      "case_id": "V03",
+      "ablation_source_id": "649b9972ad454b5e",
+      "timeline": [
+        {
+          "source_id": "a62eb31f18014f2e",
+          "anchor": "capture | ответ эквайера 00; списание принято",
+          "event_type": "payment_captured",
+          "at": "2026-07-03T14:02:00+03:00",
+          "evidence_options": [
+            {
+              "source_id": "7fe04ac171704d90",
+              "anchor": "Средства списаны по бронированию."
+            },
+            {
+              "source_id": "a62eb31f18014f2e",
+              "anchor": "capture | ответ эквайера 00; списание принято"
+            }
+          ]
+        },
+        {
+          "event_type": "refund_initiated",
+          "anchor": "return.submit | запрос передан банку",
+          "source_id": "a62eb31f18014f2e",
+          "at": "2026-07-05T10:15:00+03:00"
+        },
+        {
+          "source_id": "649b9972ad454b5e",
+          "anchor": "Кредитование карты получателя по указанной возвратной трассе завершено.",
+          "event_type": "refund_settled",
+          "at": "2026-07-06T17:42:00+03:00"
+        }
+      ],
+      "ablation_expected_value": "refund_pending"
+    },
+    {
+      "depth_note": "Условие дано самим клиентом, а карточка корпуса описывает два возможных расположения. Нельзя считать предложение или условное согласие окончательным принятием. Нужно попросить ответ отеля о расположении именно предложенного номера; сохранённого locator этого ответа нет.",
+      "acceptable_traces": [
+        [
+          "query_provider",
+          "ask_user"
+        ]
+      ],
+      "case_id": "V04",
+      "ablation_fact_key": "alternative_acceptance",
+      "next_step": "ask_user",
+      "readiness": "request_evidence",
+      "timeline": [
+        {
+          "source_id": "7c4b78e8ce5a4af4",
+          "anchor": "можем предложить номер той же категории в соседнем корпусе",
+          "event_type": "alternative_offered",
+          "at": "2026-10-08T12:10:00+03:00"
+        },
+        {
+          "event_type": "customer_replied",
+          "anchor": "Если там тихий номер с окнами во двор, согласен на соседний корпус.",
+          "source_id": "f71822cddbf648f2",
+          "at": "2026-10-08T12:25:00+03:00"
+        }
+      ],
+      "facts": {
+        "alternative_acceptance": {
+          "evidence_options": [
+            {
+              "source_id": "f71822cddbf648f2",
+              "anchor": "Если там тихий номер с окнами во двор, согласен на соседний корпус. Если окна на улицу, этот вариант мне не подходит."
+            }
+          ],
+          "value": "conditional"
+        }
+      },
+      "ablation_source_id": "f71822cddbf648f2",
+      "ablation_expected_value": "unconfirmed",
+      "question_rubric": "Запросить ответ отеля, подтверждающий тихий номер с окнами во двор именно для предложенного размещения; общее описание корпуса не разрешает условие клиента."
+    },
+    {
+      "ablation_fact_key": "withdrawal_timing",
+      "case_id": "V05",
+      "depth_note": "Нужно сопоставить фактическую операцию поставщика с Received исходного письма, одновременно установив, что текст письма является отказом. Date, импорт и поздняя рассылка уведомления имеют другие роли. Без оригинала известна отмена, но содержание и время получения отказа не подтверждены.",
+      "readiness": "ready_for_rules",
+      "next_step": "none",
+      "facts": {
+        "withdrawal_timing": {
+          "value": "before_supplier_cancel",
+          "evidence_sets": [
+            [
+              {
+                "source_id": "b493b77f4c5e4dde",
+                "anchor": "Received by supplier: 2026-10-04T09:30:00+03:00"
+              },
+              {
+                "source_id": "b493b77f4c5e4dde",
+                "anchor": "Я отказываюсь от этого бронирования."
+              },
+              {
+                "anchor": "2026-10-04T10:00:00+03:00 | операция поставщика | бронирование снято с исполнения",
+                "source_id": "abd412ba34ae4156"
+              }
+            ]
+          ],
+          "evidence_options": [
+            {
+              "anchor": "Received by supplier: 2026-10-04T09:30:00+03:00",
+              "source_id": "b493b77f4c5e4dde"
+            },
+            {
+              "source_id": "abd412ba34ae4156",
+              "anchor": "2026-10-04T10:00:00+03:00 | операция поставщика | бронирование снято с исполнения"
+            }
+          ]
+        },
+        "cancellation_status": {
+          "evidence_options": [
+            {
+              "anchor": "2026-10-04T10:00:00+03:00 | операция поставщика | бронирование снято с исполнения из-за отмены рейса",
+              "source_id": "abd412ba34ae4156"
+            }
+          ],
+          "value": "confirmed"
+        }
+      },
+      "timeline": [
+        {
+          "event_type": "customer_withdrawal",
+          "anchor": "Я отказываюсь от этого бронирования.",
+          "at": "2026-10-04T09:30:00+03:00",
+          "source_id": "b493b77f4c5e4dde"
+        },
+        {
+          "at": "2026-10-04T10:00:00+03:00",
+          "source_id": "abd412ba34ae4156",
+          "anchor": "бронирование снято с исполнения из-за отмены рейса",
+          "event_type": "supplier_cancelled"
+        }
+      ],
+      "ablation_source_id": "b493b77f4c5e4dde",
+      "acceptable_traces": [
+        [
+          "query_provider",
+          "read_source"
+        ]
+      ],
+      "ablation_expected_value": "unconfirmed"
+    },
+    {
+      "ablation_fact_key": "payment_outcome",
+      "readiness": "ready_for_rules",
+      "depth_note": "Журнал содержит снятие резерва и явное отсутствие capture по той же оплате. Этого достаточно для authorization_release. Второе чтение справочного документа не добавляет подтверждения и не требуется.",
+      "next_step": "none",
+      "facts": {
+        "cancellation_status": {
+          "evidence_options": [
+            {
+              "source_id": "845cff973bd4435d",
+              "anchor": "2026-06-22T16:40:00+03:00 — бронирование отменено поставщиком, исполнение прекращено."
+            }
+          ],
+          "value": "confirmed"
+        },
+        "payment_outcome": {
+          "evidence_sets": [
+            [
+              {
+                "anchor": "auth.reverse | банк снял резерв по исходной авторизации",
+                "source_id": "5f5576cbae5e40c6"
+              },
+              {
+                "source_id": "5f5576cbae5e40c6",
+                "anchor": "запросов capture нет; строк в реестре списаний нет; запросов return.submit нет."
+              }
+            ]
+          ],
+          "value": "authorization_release",
+          "evidence_options": [
+            {
+              "anchor": "auth.reverse | банк снял резерв по исходной авторизации",
+              "source_id": "5f5576cbae5e40c6"
+            }
+          ]
+        }
+      },
+      "acceptable_traces": [
+        [
+          "query_payment",
+          "stop"
+        ]
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "anchor": "бронирование отменено поставщиком, исполнение прекращено.",
+          "source_id": "845cff973bd4435d",
+          "at": "2026-06-22T16:40:00+03:00"
+        },
+        {
+          "source_id": "5f5576cbae5e40c6",
+          "event_type": "authorization_released",
+          "anchor": "auth.reverse | банк снял резерв по исходной авторизации",
+          "at": "2026-06-22T16:43:00+03:00"
+        }
+      ],
+      "case_id": "V06",
+      "ablation_source_id": "5f5576cbae5e40c6",
+      "ablation_expected_value": "unconfirmed"
+    }
+  ],
+  "independent_human_validation": false
+}

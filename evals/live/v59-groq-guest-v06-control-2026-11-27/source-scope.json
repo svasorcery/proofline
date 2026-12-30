@@ -1,0 +1,59 @@
+{
+  "head": "ace5c902e03286f18e9e0c8298b58f271efa9091",
+  "base": "087f00ca45893fd7e5ab9c23e253df73b7db5681",
+  "pr_number": 9,
+  "attempt_budget": 1,
+  "approved_budget_usd": 0,
+  "fixture": "V06",
+  "expected_provider_profile": "assembly-citation-ids-v1",
+  "reference_run": "v55",
+  "comparison_run": "v58",
+  "ci": {
+    "head_sha": "ace5c902e03286f18e9e0c8298b58f271efa9091",
+    "run_id": 46033738114,
+    "run_url": "https://github.com/svasorcery/proofline/actions/runs/46033738114",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Compose and browser workflow",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Python 3.14 / ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Operator UI",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "PostgreSQL / Python 3.12",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Python 3.12 / ubuntu-24.04",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Python 3.14 / windows-2022",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "PostgreSQL / Python 3.14",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Python 3.12 / windows-2022",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+}

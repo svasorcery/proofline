@@ -39,12 +39,12 @@ def recorded_citations(request):
         (25, "V02", True, ["follow_up_out_of_scope", "follow_up_out_of_scope"]),
         (25, "V03", True, ["refund_settlement_link_missing", "required_timeline_event_missing"]),
         (25, "V02", False, []),
-        (25, "V03", False, []),
+        (25, "V03", False, ["refund_settlement_link_missing"]),
         (15, "V02", True, []),
         (19, "V03", True, []),
         (29, "V05", True, ["notification_time_used_as_cancellation"]),
         (20, "V05", True, []),
-        (29, "V05", False, []),
+        (29, "V05", False, ["notification_time_used_as_cancellation"]),
     ],
 )
 def test_case_evidence_profile_keeps_raw_response_and_blocks_approval(

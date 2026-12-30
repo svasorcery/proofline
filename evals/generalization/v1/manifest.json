@@ -1,0 +1,20 @@
+{
+  "dataset": "proofline-generalization-v1",
+  "date": "2026-12-27",
+  "authorship": "AI-authored synthetic cases, reference cards and probes",
+  "human_reviewed": false,
+  "profile": "proofline-validation-v6",
+  "cases": 18,
+  "documents": 57,
+  "replay_or_model_answers": 0,
+  "budget": {
+    "calls": 0,
+    "USD": 0
+  },
+  "sha256": {
+    "cases.json": "55b0c02fe3ad100a8168d2a5ee7722129e2f39fcce7e959c8e5c41e7cdee6361",
+    "reference.json": "7acad1ce3207a1aae72718d3fcdb970e2b68748fcdefdc50641700dc578a3784",
+    "probes.json": "3f0f97d02b13277a8d6151c9c23b68c29dac0c79f99ad14bf9b21eee6b6b06e6",
+    "wording.json": "811be0833003dc747da3a918c9a099652ea4d42bff89f14ea3a1510096a43af3"
+  }
+}

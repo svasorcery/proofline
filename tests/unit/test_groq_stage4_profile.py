@@ -654,6 +654,10 @@ def test_a_second_settlement_at_submission_time_never_counts_as_proof(
     context = snapshot.to_validation_context()
     output = AssemblyOutput.model_validate(body)
     base = validate_assembly(output, context)
-    assert not base.issues
+    assert [(issue.code, issue.path) for issue in base.issues] == [
+        ("refund_event_evidence_missing", ("timeline", 2, "evidence"))
+    ]
     result = check_case_evidence(output, context, base, settings.groq_test_case_evidence["V03"])
-    assert [issue.code for issue in result.issues] == [expected_issue]
+    assert [issue.code for issue in result.issues] == list(
+        dict.fromkeys(["refund_event_evidence_missing", expected_issue])
+    )

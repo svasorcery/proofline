@@ -1,0 +1,9 @@
+{
+  "cross_guest_case_and_run_status": 404,
+  "direct_sql_cooldown_check": {
+    "limit": "cooldown",
+    "retry_after_seconds": 65
+  },
+  "live_posts_to_application": 1,
+  "cross_guest_proposal_status": 404
+}

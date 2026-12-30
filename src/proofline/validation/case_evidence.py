@@ -118,7 +118,8 @@ def _check_refund(
             if fact.key == "payment_outcome"
             and fact.value in {"refund_pending", "authorization_release"}
         )
-    result = replace(result, issues=tuple(issues))
+    # The standard settlement guard and the reviewed profile may flag the same citation.
+    result = replace(result, issues=tuple(dict.fromkeys(issues)))
     if any(issue.code == "required_timeline_event_missing" for issue in issues):
         return result
     return check_required_events(output, context, result, marks)

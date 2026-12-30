@@ -1,0 +1,13 @@
+{
+  "runner_exit": 0,
+  "project": "proofline-live-stage5-v59-guest-v06-control-20261127",
+  "live_process_stopped": true,
+  "database_counts": {
+    "guests": 2,
+    "cases": 12,
+    "runs": 1,
+    "proposals": 1,
+    "decisions": 0
+  },
+  "database_stopped": true
+}

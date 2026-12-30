@@ -1,0 +1,44 @@
+[
+  {
+    "plan": {
+      "case_id": "V01",
+      "action": "query_provider",
+      "locator": "011dad68c7164f5d",
+      "question": "",
+      "reason": "Нужно подтвердить содержание ответа клиента на конкретную альтернативу."
+    },
+    "observation": {
+      "action": "query_provider",
+      "locator": "011dad68c7164f5d",
+      "allowed": true,
+      "source": {
+        "trust": "primary",
+        "text": "2026-08-14T09:36:00+03:00 — почтовый шлюз принял ответ клиента в этой переписке.\nFrom: адрес клиента из бронирования; In-Reply-To: исходное письмо поставщика.\nОригинал MIME помещён в архив: 1618ae5e5b894145.\nТело письма не копируется в транспортный журнал.",
+        "locator": "011dad68c7164f5d",
+        "id": "b8821b7c6a2d432a",
+        "kind": "provider_log"
+      }
+    }
+  },
+  {
+    "plan": {
+      "case_id": "V01",
+      "action": "read_source",
+      "locator": "1618ae5e5b894145",
+      "question": "",
+      "reason": "Нужно прочитать оригинал ответа клиента и проверить принятие альтернативы."
+    },
+    "observation": {
+      "action": "read_source",
+      "locator": "1618ae5e5b894145",
+      "allowed": true,
+      "source": {
+        "locator": "1618ae5e5b894145",
+        "trust": "primary",
+        "id": "f9a88d5b726a4d4b",
+        "text": "Оригинал входящего письма\nFrom: клиент, адрес совпадает с адресом бронирования\nTo: поставщик\nDate: 2026-08-14T09:34:00+03:00\nReceived by supplier: 2026-08-14T09:36:00+03:00\nIn-Reply-To: предложение выезда в 18:20 вместо 16:00\nПодтверждаю перенос на выезд в 18:20. Этот вариант мне подходит, оформляйте.",
+        "kind": "document"
+      }
+    }
+  }
+]

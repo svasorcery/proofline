@@ -1,0 +1,27 @@
+{
+  "plan": "Free",
+  "project": "Default Project",
+  "model": "openai/gpt-oss-20b",
+  "custom_project_limits": false,
+  "observed_at": "2026-11-26T14:01:01.9297015+00:00",
+  "configured_limits": {
+    "tokens_per_minute": 8000,
+    "requests_per_day": 1000,
+    "requests_per_minute": 30,
+    "tokens_per_day": 200000
+  },
+  "planned_maximum_attempts": 1,
+  "configured_maximum_completion_tokens": 1000,
+  "daily_chart_utc": {
+    "data_delay_minutes": 15,
+    "conservative_token_upper_bound": 180000,
+    "conservative_request_upper_bound": 64,
+    "basis": "Fresh signed-in organization activity through November 26 UTC has chart scales up to 32 requests and 140K tokens for GPT-OSS 20B. Allow a buffer above the visible scales for delayed activity."
+  },
+  "sources": [
+    "https://console.groq.com/settings/billing/plans",
+    "https://console.groq.com/settings/limits",
+    "https://console.groq.com/settings/project/limits",
+    "https://console.groq.com/settings/organization/usage?tab=activity"
+  ]
+}

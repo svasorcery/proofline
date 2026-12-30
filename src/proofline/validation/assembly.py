@@ -11,10 +11,19 @@ from proofline.domain.assembly import (
     FollowUpAction,
     TimeRole,
 )
+from proofline.domain.hotel_reply import RoomOffer
 from proofline.domain.sources import SourceKind, ValidationContext
+from proofline.validation.authorization import check_authorization_release
+from proofline.validation.departure import check_departure_consent
 from proofline.validation.evidence import resolve_evidence
+from proofline.validation.hotel import check_hotel
+from proofline.validation.payments import check_refund_settlement
+from proofline.validation.refund_booking import check_refund_booking
 from proofline.validation.result import ResolvedFragment, ValidationIssue, ValidationResult
-from proofline.validation.timestamps import has_literal_timestamp, parse_instant
+from proofline.validation.support_form import form_submission, submission_issue
+from proofline.validation.timestamps import parse_instant, timestamp_issue
+from proofline.validation.withdrawal_delivery import check_withdrawal_delivery
+from proofline.validation.withdrawal_order import check_withdrawal_order
 
 _FACT_VALUES: dict[FactKey, frozenset[FactValue]] = {
     "alternative_acceptance": frozenset(
@@ -71,8 +80,50 @@ def _follow_up_issues(follow_up: FollowUp, context: ValidationContext) -> list[V
     return issues
 
 
-def validate_assembly(output: AssemblyOutput, context: ValidationContext) -> ValidationResult:
+def validate_assembly(
+    output: AssemblyOutput, context: ValidationContext, *, room_offer: RoomOffer | None = None
+) -> ValidationResult:
     """Return blocking issues and literal spans, leaving semantic review to the operator."""
+    result = _with_form(output, context, _validate_base(output, context, archived=False))
+    issues = check_refund_booking(output, context, result.fragments)
+    issues.extend(check_authorization_release(output, context, result.fragments))
+    issues.extend(check_hotel(output, context, result.fragments, room_offer))
+    issues.extend(check_withdrawal_delivery(output, context, result.fragments))
+    # Do not recommend a direction based on invalid dates or a foreign receipt.
+    if not any(
+        issue.path[:1] == ("timeline",) or issue.code.startswith("withdrawal_message_")
+        for issue in (*result.issues, *issues)
+    ):
+        issues.extend(check_withdrawal_order(output, context, result.fragments))
+    return ValidationResult((*result.issues, *issues), result.fragments)
+
+
+def validate_assembly_v6(output: AssemblyOutput, context: ValidationContext) -> ValidationResult:
+    """Reproduce the v6 challenge separately from the current approval rules."""
+    return _with_form(output, context, validate_assembly_v5(output, context), archived=True)
+
+
+def _with_form(
+    output: AssemblyOutput,
+    context: ValidationContext,
+    result: ValidationResult,
+    *,
+    archived: bool = False,
+) -> ValidationResult:
+    form = form_submission(context, archived=archived)
+    if form and (issue := submission_issue(output, form, result.fragments)):
+        return ValidationResult((*result.issues, issue), result.fragments)
+    return result
+
+
+def validate_assembly_v5(output: AssemblyOutput, context: ValidationContext) -> ValidationResult:
+    """Reproduce the archived v5 operator study with its original document formats."""
+    return _validate_base(output, context, archived=True)
+
+
+def _validate_base(
+    output: AssemblyOutput, context: ValidationContext, *, archived: bool
+) -> ValidationResult:
     output = AssemblyOutput.model_validate(output)
     context = ValidationContext.model_validate(context)
     issues: list[ValidationIssue] = []
@@ -103,8 +154,26 @@ def validate_assembly(output: AssemblyOutput, context: ValidationContext) -> Val
         resolved = resolve_evidence(event.evidence, sources, (*path, "evidence"))
         issues.extend(resolved.issues)
         fragments.extend(resolved.fragments)
-        if not has_literal_timestamp(event.time.value, resolved.fragments, sources):
-            issues.append(ValidationIssue("time_not_in_fragments", (*path, "time", "value")))
+        issue = timestamp_issue(
+            event.time.value,
+            resolved.fragments,
+            sources,
+            cancellation=event.event_type == "supplier_cancelled",
+            archived=archived,
+        )
+        if issue:
+            location = (
+                (*path, "time", "value")
+                if issue == "time_not_in_fragments"
+                else (*path, "evidence")
+            )
+            detail = (
+                "Время отправки или доставки уведомления не подтверждает время отмены. "
+                "Сверьте операцию в журнале поставщика."
+                if not archived and issue == "notification_time_used_as_cancellation"
+                else None
+            )
+            issues.append(ValidationIssue(issue, location, detail))
         try:
             moment = parse_instant(event.time.value)
         except (ValueError, OverflowError):
@@ -125,6 +194,8 @@ def validate_assembly(output: AssemblyOutput, context: ValidationContext) -> Val
                 issues.append(
                     ValidationIssue("acceptance_fact_event_conflict", ("timeline", index))
                 )
+    issues.extend(check_departure_consent(output, context, fragments, archived=archived))
+    issues.extend(check_refund_settlement(output, context, fragments, archived=archived))
     issues.extend(_follow_up_issues(output.follow_up, context))
     if output.readiness == "ready_for_rules" and (
         output.follow_up.action != "none"

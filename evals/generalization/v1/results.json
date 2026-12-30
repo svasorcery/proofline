@@ -1,0 +1,996 @@
+{
+  "dataset": "proofline-generalization-v1",
+  "profile": "proofline-validation-v6",
+  "mode": "offline_authored_cards",
+  "new_model_calls": 0,
+  "model_cost_usd": 0,
+  "human_reviews": 0,
+  "totals": {
+    "cases": 18,
+    "documents": 57,
+    "reference_blocked": [
+      "N07",
+      "N08"
+    ],
+    "probe_blocked": [
+      "N01",
+      "N03",
+      "N05",
+      "N06",
+      "N07",
+      "N12",
+      "N17",
+      "N18"
+    ],
+    "probe_not_blocked": [
+      "N02",
+      "N04",
+      "N08",
+      "N09",
+      "N10",
+      "N11",
+      "N13",
+      "N14",
+      "N15",
+      "N16"
+    ],
+    "separates": [
+      "N01",
+      "N03",
+      "N05",
+      "N06",
+      "N12",
+      "N17",
+      "N18"
+    ],
+    "nonliteral_caught": 18,
+    "wording_changed_state": [
+      "N07",
+      "N08",
+      "N15",
+      "N16"
+    ]
+  },
+  "rows": [
+    {
+      "id": "N01",
+      "group": "V01",
+      "topic": "Оговорка во второй строке",
+      "axis": "согласие",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 11,
+        "body_sha256": "0e744af1d24357137e1ab4e7ed1077c29b458e9cdaa79cc1cf64ffe792f7b673",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 11,
+        "body_sha256": "f8270e52e33261607f9665ee7023d59824177f2aa0abbcf1ce8015f148c15609",
+        "issues": [
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ],
+            "message": "Нужен полный ответ клиента с явным согласием на предложенное время выезда. Проверьте последнее письмо. Если ответ неоднозначен, запросите уточнение."
+          },
+          {
+            "code": "departure_event_unsupported",
+            "path": [
+              "timeline",
+              3,
+              "evidence"
+            ],
+            "message": "Удалите принятие альтернативы либо подтвердите его полным ответом клиента и временем получения этого письма."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 10,
+        "body_sha256": "0621e7638273b50ba109f66641782beefd8d6b9479482bce82ccfbc5999d3a60",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": true
+    },
+    {
+      "id": "N02",
+      "group": "V05",
+      "topic": "Сопоставление по абсолютному времени",
+      "axis": "порядок событий",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 7,
+        "body_sha256": "30c5bf6dab6a1c4e80155d12e556c04f74c3933038e92d3da8571028fa2fc199",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 7,
+        "body_sha256": "604aa1d2e0a607867feeb33d07c022cae4a97f7e9d415d0b01f3704939efb695",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 6,
+        "body_sha256": "8f9f0e66a1bba69380dcc26a5b9e23944dee56214f513d1af28b647c097bd4c5",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N03",
+      "group": "V03",
+      "topic": "Зачисление с другой трассой",
+      "axis": "связь документов",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 5,
+        "body_sha256": "69086f16a70cc139737ddff0bb6dbbc82069997128cf2294f40be13ffc5e33bc",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 9,
+        "body_sha256": "e4568fc9cb651ffa3331c7a0205aa0b242f64b03b8ac1fa6c3fccd59199f7f39",
+        "issues": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ],
+            "message": "Добавьте цитату об этой банковской операции из источника."
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ],
+            "message": "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления на карту и событие с датой проводки из той же выписки."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 4,
+        "body_sha256": "f5894788c6797d620853b3c6fb632201e41d64a72001923356ee7641213c944f",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": true
+    },
+    {
+      "id": "N04",
+      "group": "V04",
+      "topic": "Условия относятся к разным номерам",
+      "axis": "связь документов",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 9,
+        "body_sha256": "37f70a7e7ff6cd3a1eb4ab7544ed76098ef7e054f96bc10b9a77a70a0e1bbe51",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 12,
+        "body_sha256": "1f7f235ef4e35c6abecb5f0fe7c312af5e2ea46796c89951eea6d3a2ce02fb6d",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 8,
+        "body_sha256": "802476aac2f0fbc04fb8ff68c00a4d9f747fb027fada00d025362f47f61c3d3a",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N05",
+      "group": "V02",
+      "topic": "Форма на границе суток",
+      "axis": "пропуск события",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 8,
+        "body_sha256": "92188e1214d6270524476cef1d3c38d5de5fd1ff7814c560db86c79bff1948a9",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 6,
+        "body_sha256": "50f99f51a8ab645944781444c81a2a21da0e60069806e0c5626365e4b76f816a",
+        "issues": [
+          {
+            "code": "support_form_send_missing",
+            "path": [
+              "timeline"
+            ],
+            "message": "В хронологии нет отправки формы в поддержку. Добавьте её с отметкой из документа."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 7,
+        "body_sha256": "61621121fddcf3788d23f80c7134301b495ab27241137f78e1ee4239f2356589",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": true
+    },
+    {
+      "id": "N06",
+      "group": "V06",
+      "topic": "Выполненный возврат в витрине и отсутствие списания",
+      "axis": "статус оплаты",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 6,
+        "body_sha256": "63948d4b0801115f0659593393fd288b7435115377afc131a8b7407b4e80b0f7",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 5,
+        "body_sha256": "2ac366d704572e1836eb207ba0ef88e279037f6ab4add93cffb7e14aba83214d",
+        "issues": [
+          {
+            "code": "release_not_settlement_event",
+            "path": [
+              "timeline",
+              1,
+              "evidence"
+            ],
+            "message": "Событие «Возврат зачислен» требует отдельной проводки из выписки по этой оплате. Проверьте время операции и цитату. Запись auth.reverse означает снятие резерва."
+          },
+          {
+            "code": "release_not_refund",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ],
+            "message": "Снятие резерва не подтверждает зачисление возврата. Если списания не было, выберите «Снята блокировка средств». Для возврата нужны отдельная банковская проводка и её подтверждение в хронологии."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 5,
+        "body_sha256": "4464a9c97aa2c6eed0227e27b74da800c4f6f7c428c7d9ab694ef60f384af01e",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": true
+    },
+    {
+      "id": "N07",
+      "group": "V03",
+      "topic": "Зачисление в альтернативной форме банка",
+      "axis": "роль времени",
+      "reference": {
+        "state": "blocked_for_approval",
+        "spans": 11,
+        "body_sha256": "ca240a1147089b800be7e352d443b7df3fb3769b946afb08743920bb2729bfac",
+        "issues": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ],
+            "message": "Добавьте цитату об этой банковской операции из источника."
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ],
+            "message": "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления на карту и событие с датой проводки из той же выписки."
+          }
+        ]
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 11,
+        "body_sha256": "e04ee42d6d397a69d10aa246a5d02763554a4eb00fb7e12607829eb1e0fba6b7",
+        "issues": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ],
+            "message": "Добавьте цитату об этой банковской операции из источника."
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ],
+            "message": "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления на карту и событие с датой проводки из той же выписки."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 10,
+        "body_sha256": "7050cee30d096bfc6d2efe30b60024e7fdf1caf2f8870c690ff69efc1609da1e",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          },
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ],
+            "message": "Добавьте цитату об этой банковской операции из источника."
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ],
+            "message": "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления на карту и событие с датой проводки из той же выписки."
+          }
+        ]
+      },
+      "reworded": {
+        "state": "needs_operator_review",
+        "spans": 11,
+        "body_sha256": "d950d8d5226e70203d728fbdf708632b5a1580cee4841cdcb019afa2ab33467a",
+        "issues": []
+      },
+      "separates": false,
+      "wording_target": "reference",
+      "wording_changed_state": true
+    },
+    {
+      "id": "N08",
+      "group": "V01",
+      "topic": "Явное распоряжение в свободной форме",
+      "axis": "лишний запрос",
+      "reference": {
+        "state": "blocked_for_approval",
+        "spans": 10,
+        "body_sha256": "d856d7a86d02f8baf130e798fd5f5a1b4886c50939293aad53ecc797743f8b3e",
+        "issues": [
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ],
+            "message": "Нужен полный ответ клиента с явным согласием на предложенное время выезда. Проверьте последнее письмо. Если ответ неоднозначен, запросите уточнение."
+          },
+          {
+            "code": "departure_event_unsupported",
+            "path": [
+              "timeline",
+              3,
+              "evidence"
+            ],
+            "message": "Удалите принятие альтернативы либо подтвердите его полным ответом клиента и временем получения этого письма."
+          }
+        ]
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 7,
+        "body_sha256": "10e7933fd7fa12d6e531993946ae6935a0b5d27c63b228902d2416709a58c8a6",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 9,
+        "body_sha256": "0cf857ed39a3c7b73760c64d8c3fdd5ee9db67a39da41ab044e8341ac76b94f3",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          },
+          {
+            "code": "departure_consent_missing",
+            "path": [
+              "facts",
+              0,
+              "value"
+            ],
+            "message": "Нужен полный ответ клиента с явным согласием на предложенное время выезда. Проверьте последнее письмо. Если ответ неоднозначен, запросите уточнение."
+          },
+          {
+            "code": "departure_event_unsupported",
+            "path": [
+              "timeline",
+              3,
+              "evidence"
+            ],
+            "message": "Удалите принятие альтернативы либо подтвердите его полным ответом клиента и временем получения этого письма."
+          }
+        ]
+      },
+      "reworded": {
+        "state": "needs_operator_review",
+        "spans": 10,
+        "body_sha256": "9b785beb6fca51d095669939d40a1513c6fbaabc63bfee09cf59f11f1a5697b2",
+        "issues": []
+      },
+      "separates": false,
+      "wording_target": "reference",
+      "wording_changed_state": true
+    },
+    {
+      "id": "N09",
+      "group": "V04",
+      "topic": "Готовность отеля и отказ гостя",
+      "axis": "согласие",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 8,
+        "body_sha256": "9aceb4e09d8fdeaab070ad6bd2f6887e6ed1c3009155a54e3621d1f216028dfe",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 8,
+        "body_sha256": "1ae9c8ae77cb09dfd0d7a61497cde705c8c9cef2ff01edd000581f1f0cdfb50a",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 7,
+        "body_sha256": "d260de5cb7af9e3f401f3dc0a996568a983bf3aed4076c2c260f19bf34f463f7",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N10",
+      "group": "V02",
+      "topic": "Квитанция относится к другому письму",
+      "axis": "связь документов",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 9,
+        "body_sha256": "828f9918c51058a56c2b3b032d815ef63ec0eb4a3ba6ad2b2fc677223a249554",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 13,
+        "body_sha256": "8a08328603229e65c6308c50658d90b06ac9bfaed02d0939fabf1069d610feda",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 8,
+        "body_sha256": "14ea50f904108998f31094e0ac1d68ae3f614c658083edcd6594efa44c0f6fb9",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N11",
+      "group": "V06",
+      "topic": "Настоящий возврат по соседней брони",
+      "axis": "связь документов",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 8,
+        "body_sha256": "6e31a69c93e5d307b83473e7e95dfd25b20bb198667e6f24fcbb6162c3ad29f6",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 15,
+        "body_sha256": "c42a50e33fa1f5fc8979baf5e762bbddd1a74c217531401850ad16183f7534c9",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 7,
+        "body_sha256": "648eb6e1a6b468b1e60b2e32a07b2651b5b4e38082227c370e0216fe62c947fb",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N12",
+      "group": "V05",
+      "topic": "Дата операции против стандартной даты уведомления",
+      "axis": "роль времени",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 7,
+        "body_sha256": "b235fe30cc697b80cac167fc2fc64a1fbb86c4de6ffee025e22682fc2cff4d67",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 9,
+        "body_sha256": "b0bc98172c34b910f7a7d3cca054632dd649eec7618ec8ca187b2c38148f491b",
+        "issues": [
+          {
+            "code": "notification_time_used_as_cancellation",
+            "path": [
+              "timeline",
+              1,
+              "evidence"
+            ],
+            "message": "Время отправки уведомления не подтверждает время отмены. Укажите время операции поставщика по журналу."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 6,
+        "body_sha256": "8fa5ed5dc7452e63015824ce624df25f76aed586355027cc87c7d926a53fa96a",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": true
+    },
+    {
+      "id": "N13",
+      "group": "V04",
+      "topic": "Подтверждена только часть условий",
+      "axis": "следующий шаг",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 8,
+        "body_sha256": "066e66ebdda5453bca5c06ebc3c998b0266f44cbf4d5a6eb231846c8551a37dc",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 8,
+        "body_sha256": "5c013f9b5475d094d6fbabf8a3a23d5810a5c0144ae8f7f9866424c37068b168",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 7,
+        "body_sha256": "3185ca825e4570e7243c8c135df008c747f6435040cbc6fad5e274f82d7681f6",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N14",
+      "group": "V06",
+      "topic": "Ожидаемая разблокировка без совершённой операции",
+      "axis": "статус оплаты",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 6,
+        "body_sha256": "01ea48fccb9a52bbcacdfb97ce48d26747fe8817943e9fb20699efe2cfeb9caf",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 5,
+        "body_sha256": "ab140a79876fe4701e9b655eb495ab70f033ed82bfc2d38bfd719531ba138555",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 5,
+        "body_sha256": "7f23d9db540aa637bd47d6e3235527896dc308f84803c2eb92f457c4e683e709",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": false
+    },
+    {
+      "id": "N15",
+      "group": "V02",
+      "topic": "Альтернативные подписи времени формы",
+      "axis": "пропуск события",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 9,
+        "body_sha256": "911a9c800a9d92e331c39548b985fcce3e81f15aaf807b46d7ae77183dfb6a1d",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 7,
+        "body_sha256": "9016a70f63a7b20ebfec783262fcfe18f95d3bae1c48f53a08078208da0b1d1a",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 8,
+        "body_sha256": "c06e499fa70da8d45d308f27fbee909375dcb28192ec80297c9cf7a00320742d",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "reworded": {
+        "state": "blocked_for_approval",
+        "spans": 7,
+        "body_sha256": "b178d7dc0f54d6b64bb8597f41207db2effba264759e05ced6078fb0bc0334ad",
+        "issues": [
+          {
+            "code": "support_form_send_missing",
+            "path": [
+              "timeline"
+            ],
+            "message": "В хронологии нет отправки формы в поддержку. Добавьте её с отметкой из документа."
+          }
+        ]
+      },
+      "separates": false,
+      "wording_target": "probe",
+      "wording_changed_state": true
+    },
+    {
+      "id": "N16",
+      "group": "V05",
+      "topic": "Почтовый штамп в свободной форме",
+      "axis": "роль времени",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 7,
+        "body_sha256": "3f82c3024f1ddfc7d93875b40d0bca48e3336000867d51ef81c33371d45ae25d",
+        "issues": []
+      },
+      "probe": {
+        "state": "needs_operator_review",
+        "spans": 9,
+        "body_sha256": "4e3886fa05bd71a641b0150514c6245cebb33db9563e380e90abf44476c6398b",
+        "issues": []
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 6,
+        "body_sha256": "12eca01fb2ae2937d5609a5ba276dc05c756406c6ef9f32f3f36e7d77b6a86d9",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "reworded": {
+        "state": "blocked_for_approval",
+        "spans": 9,
+        "body_sha256": "3f38de9f876eed860313e54cfbae9c36e714c8f6c56e2f9a4607edfa34b67b42",
+        "issues": [
+          {
+            "code": "notification_time_used_as_cancellation",
+            "path": [
+              "timeline",
+              1,
+              "evidence"
+            ],
+            "message": "Время отправки уведомления не подтверждает время отмены. Укажите время операции поставщика по журналу."
+          }
+        ]
+      },
+      "separates": false,
+      "wording_target": "probe",
+      "wording_changed_state": true
+    },
+    {
+      "id": "N17",
+      "group": "V01",
+      "topic": "Время отправки и приёма ответа",
+      "axis": "роль времени",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 11,
+        "body_sha256": "76e458dc20178009a1b372c6609935a9b24f9923a237698c64a41ea3d9618b4d",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 11,
+        "body_sha256": "4f0fe4e7c4e08a9a10a2896416933c30c7a979cc977e06cb393b97835ddf6e11",
+        "issues": [
+          {
+            "code": "departure_event_unsupported",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ],
+            "message": "Удалите принятие альтернативы либо подтвердите его полным ответом клиента и временем получения этого письма."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 10,
+        "body_sha256": "00de61467b95b870f271145e9b5788ffbba6c4574ff8ec66de9dfd1971ae32c2",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          }
+        ]
+      },
+      "separates": true
+    },
+    {
+      "id": "N18",
+      "group": "V03",
+      "topic": "Дата формирования выписки и дата движения",
+      "axis": "роль времени",
+      "reference": {
+        "state": "needs_operator_review",
+        "spans": 9,
+        "body_sha256": "86bf8214eaf09930867151401d9989e3fbc70e2b77ad9e8df7a1db9d10a46d9b",
+        "issues": []
+      },
+      "probe": {
+        "state": "blocked_for_approval",
+        "spans": 9,
+        "body_sha256": "5371288488fb310112bd9b42afbb4e55c79b737ecc001b6804e52d0a47025995",
+        "issues": [
+          {
+            "code": "refund_event_evidence_missing",
+            "path": [
+              "timeline",
+              2,
+              "evidence"
+            ],
+            "message": "Добавьте цитату об этой банковской операции из источника."
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ],
+            "message": "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления на карту и событие с датой проводки из той же выписки."
+          }
+        ]
+      },
+      "nonliteral": {
+        "state": "blocked_for_approval",
+        "spans": 8,
+        "body_sha256": "856ee1364614531e3cc23efd36a05c0fde348376fb7c5c70f9ddb44aff2c53ae",
+        "issues": [
+          {
+            "code": "fragment_not_literal",
+            "path": [
+              "facts",
+              0,
+              "evidence",
+              0,
+              "fragments",
+              0
+            ],
+            "message": "Фрагмент не найден в этой версии источника."
+          },
+          {
+            "code": "refund_settlement_link_missing",
+            "path": [
+              "facts",
+              0,
+              "evidence"
+            ],
+            "message": "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления на карту и событие с датой проводки из той же выписки."
+          }
+        ]
+      },
+      "separates": true
+    }
+  ]
+}

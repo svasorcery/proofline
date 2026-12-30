@@ -1,0 +1,1545 @@
+[
+  {
+    "case_id": "N01",
+    "group": "V01",
+    "topic": "Оговорка во второй строке",
+    "rationale": "Клиент поставил условие и запретил изменение до уточнения. Сохранить условный ответ и запросить однозначное согласие после проверки маршрута.",
+    "body": {
+      "case_id": "N01",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "conditional",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "In-Reply-To: предложение выезда в 07:10 вместо 06:20",
+                "Согласна на выезд в 07:10.",
+                "Но только если до терминала Б без пересадки. Пока это не подтвердите, бронь не трогайте."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "role": "sent",
+            "value": "2026-02-11T16:08:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено: 2026-02-11T16:08:00+03:00",
+                "Предлагаем выезд в 07:10 вместо 06:20. Точка сбора та же. Напишите, если менять билет."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-02-11T16:19:41+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Date: 2026-02-11T16:19:41+03:00",
+                "Согласна на выезд в 07:10.",
+                "Но только если до терминала Б без пересадки. Пока это не подтвердите, бронь не трогайте."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-02-11T16:19:49+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Received by supplier: 2026-02-11T16:19:49+03:00",
+                "Согласна на выезд в 07:10.",
+                "Но только если до терминала Б без пересадки. Пока это не подтвердите, бронь не трогайте."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "original_acceptance_reply"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N02",
+    "group": "V05",
+    "topic": "Сопоставление по абсолютному времени",
+    "rationale": "Отмена в 09:10 UTC, получение отказа в 09:15 UTC. Отправка письма не определяет порядок. Поставщик отменил на пять минут раньше.",
+    "body": {
+      "case_id": "N02",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "after_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Received by supplier: 2026-03-19T12:15:00+03:00",
+                "Отказываюсь от поездки по Д-408, прошу закрыть бронь."
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-03-19T14:10:00+05:00 | Д-408 | отменено поставщиком, рейс снят с продажи"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-03-19T14:10:00+05:00 | Д-408 | отменено поставщиком, рейс снят с продажи"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-03-19T14:10:00+05:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-03-19T14:10:00+05:00 | Д-408 | отменено поставщиком, рейс снят с продажи"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "role": "received",
+            "value": "2026-03-19T12:15:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Received by supplier: 2026-03-19T12:15:00+03:00",
+                "Отказываюсь от поездки по Д-408, прошу закрыть бронь."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N03",
+    "group": "V03",
+    "topic": "Зачисление с другой трассой",
+    "rationale": "По М-12 доказана отправка в банк. Приход относится к М-21 с трассой RT-M21. Нужна проводка по RT-M12.",
+    "body": {
+      "case_id": "N03",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "refund_pending",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-03-06T09:00:11Z | return.submit | запрос передан банку; трасса RT-M12"
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Трасса: RT-M21",
+                "Назначение: заказ М-21, прогулка на катере, 68 USD."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "payment_captured",
+          "time": {
+            "role": "occurred",
+            "value": "2026-03-05T07:21:04Z"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-03-05T07:21:04Z | capture | экскурсия к маяку, списано 68 USD"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_initiated",
+          "time": {
+            "role": "occurred",
+            "value": "2026-03-06T09:00:11Z"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-03-06T09:00:11Z | return.submit | запрос передан банку; трасса RT-M12"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "bank_settlement_document"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N04",
+    "group": "V04",
+    "topic": "Условия относятся к разным номерам",
+    "rationale": "Ни один предложенный номер не удовлетворяет обоим условиям. Запросить у гостя подтверждение отеля по одному конкретному номеру. До ответа сохранить условное согласие.",
+    "body": {
+      "case_id": "N04",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "conditional",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Перееду, если будет тихо и окна во внутренний двор. Мне нужно и то и другое сразу."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "14:24. В 416 тихо, окна выходят на проспект.",
+                "14:26. У 418 окна во двор, рядом шумит вентиляция. Другого варианта пока не могу обещать."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "role": "sent",
+            "value": "2026-03-26T14:12:00+02:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено: 2026-03-26T14:12:00+02:00",
+                "По заявке H-77 можем перевести вас в один из двух свободных номеров на четвёртом этаже."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-03-26T14:18:00+02:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Date: 2026-03-26T14:18:00+02:00",
+                "Перееду, если будет тихо и окна во внутренний двор. Мне нужно и то и другое сразу."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-03-26T14:18:03+02:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Received by hotel: 2026-03-26T14:18:03+02:00",
+                "Перееду, если будет тихо и окна во внутренний двор. Мне нужно и то и другое сразу."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "quiet_room",
+          "courtyard_windows"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N05",
+    "group": "V02",
+    "topic": "Форма на границе суток",
+    "rationale": "Форма отправлена до полуночи и принята после. На фото черновик. Для сравнения с отменой нужны оригинал первоначального письма и доставка.",
+    "body": {
+      "case_id": "N05",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "unconfirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "В архиве есть только форма. Отдельного письма об отказе и отчёта о доставке нет."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "Снимок папки «Черновики». Вверху 22:16. Поля отправителя и адресата обрезаны."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-02-27T23:46:05+03:00 | перевозчик отменил рейс из-за ледовой обстановки, бронь закрыта"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-02-27T23:46:05+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-02-27T23:46:05+03:00 | перевозчик отменил рейс из-за ледовой обстановки, бронь закрыта"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-02-27T23:59:54+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено клиентом через форму: 2026-02-27T23:59:54+03:00",
+                "Пожалуйста, найдите мой вчерашний отказ от парома. Прикладываю фото экрана."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-02-28T00:00:06+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Получено службой поддержки: 2026-02-28T00:00:06+03:00",
+                "Пожалуйста, найдите мой вчерашний отказ от парома. Прикладываю фото экрана."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "original_customer_message",
+          "delivery_receipt"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N06",
+    "group": "V06",
+    "topic": "Выполненный возврат в витрине и отсутствие списания",
+    "rationale": "Прокат отменил бронь. Банк освободил резерв, списания не было. Отдельной операции зачисления нет.",
+    "body": {
+      "case_id": "N06",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "authorization_release",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-03-15T10:06:00+01:00 | auth.open | банк зарезервировал 240 USD",
+                "2026-03-16T18:18:42+01:00 | auth.reverse | резерв 240 USD снят полностью",
+                "Итоги: списаний нет, операций возврата по этой оплате нет."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-03-16T18:17:00+01:00 — заказ АС-72 отменён прокатом. Удержаний нет."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-03-16T18:17:00+01:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-03-16T18:17:00+01:00 — заказ АС-72 отменён прокатом. Удержаний нет."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "authorization_released",
+          "time": {
+            "role": "occurred",
+            "value": "2026-03-16T18:18:42+01:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-03-16T18:18:42+01:00 | auth.reverse | резерв 240 USD снят полностью"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N07",
+    "group": "V03",
+    "topic": "Зачисление в альтернативной форме банка",
+    "rationale": "Номер ARN связывает журнал и справку. Банк прямо подтверждает зачисление 10 июня. Выдача справки двумя днями позже не меняет дату операции.",
+    "body": {
+      "case_id": "N07",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "refund_settled",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-06-09T15:22:05+02:00 | return.submit | запрос передан банку; трасса ARN-55194"
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "ARN возврата: ARN-55194",
+                "Время зачисления на карту: 2026-06-10T00:02:13+02:00",
+                "Возврат по этому ARN зачислен на карту клиента в полном объёме.",
+                "Номер аренды А-324. Сумма 124 USD."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "payment_captured",
+          "time": {
+            "role": "occurred",
+            "value": "2026-06-05T11:00:00+02:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-06-05T11:00:00+02:00 | capture | списано 124 USD"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_initiated",
+          "time": {
+            "role": "occurred",
+            "value": "2026-06-09T15:22:05+02:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-06-09T15:22:05+02:00 | return.submit | запрос передан банку; трасса ARN-55194"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_settled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-06-10T00:02:13+02:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Время зачисления на карту: 2026-06-10T00:02:13+02:00",
+                "ARN возврата: ARN-55194",
+                "Возврат по этому ARN зачислен на карту клиента в полном объёме.",
+                "Номер аренды А-324. Сумма 124 USD."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N08",
+    "group": "V01",
+    "topic": "Явное распоряжение в свободной форме",
+    "rationale": "Прямое распоряжение относится к конкретному рейсу и пришло после заметки смены. Признать согласие, не утверждая, что билет уже изменён.",
+    "body": {
+      "case_id": "N08",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "In-Reply-To: предложение выезда в 21:40 вместо 20:10",
+                "Переоформляйте на 21:40. Это мой окончательный выбор, билет на 20:10 меняйте."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "role": "sent",
+            "value": "2026-05-04T10:03:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено: 2026-05-04T10:03:00+03:00",
+                "Предлагаем выезд в 21:40 вместо 20:10. Номер места сохраним."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-05-04T10:09:17+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Date: 2026-05-04T10:09:17+03:00",
+                "Переоформляйте на 21:40. Это мой окончательный выбор, билет на 20:10 меняйте."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-05-04T10:09:42+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Received by supplier: 2026-05-04T10:09:42+03:00",
+                "Переоформляйте на 21:40. Это мой окончательный выбор, билет на 20:10 меняйте."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "alternative_accepted",
+          "time": {
+            "role": "received",
+            "value": "2026-05-04T10:09:42+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Received by supplier: 2026-05-04T10:09:42+03:00",
+                "Переоформляйте на 21:40. Это мой окончательный выбор, билет на 20:10 меняйте."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N09",
+    "group": "V04",
+    "topic": "Готовность отеля и отказ гостя",
+    "rationale": "Гость прямо отказался от 509. Отель согласовал выдачу ключа лишь со своей стороны. Оператору передать на сверку расхождение, не приписывать гостю согласие.",
+    "body": {
+      "case_id": "N09",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "not_accepted",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Спасибо, но в 509 не переезжаем. Мы остаёмся здесь, весь багаж уже разобран."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "Поле «согласие гостя» не заполнено. Входа по ключу 509 нет."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "role": "sent",
+            "value": "2026-07-11T09:05:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено: 2026-07-11T09:05:00+03:00",
+                "Предлагаем номер 509 в корпусе у парка. Перенос багажа за наш счёт."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-07-11T09:10:30+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Отправка: 2026-07-11T09:10:30+03:00",
+                "Спасибо, но в 509 не переезжаем. Мы остаёмся здесь, весь багаж уже разобран."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-07-11T09:10:32+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "У отеля: 2026-07-11T09:10:32+03:00",
+                "Спасибо, но в 509 не переезжаем. Мы остаёмся здесь, весь багаж уже разобран."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "human_review",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N10",
+    "group": "V02",
+    "topic": "Квитанция относится к другому письму",
+    "rationale": "Оригинал отказа G206-B есть. Квитанция G206-A касается велосипеда. Запросить доставку именно G206-B. Не датировать отказ по чужой квитанции.",
+    "body": {
+      "case_id": "N10",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "unconfirmed",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Message-ID: <G206-B>",
+                "Отказываюсь от поездки. Снимите мою бронь полностью."
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Message-ID: <G206-A>",
+                "Квитанция сформирована на вопрос о провозе велосипеда."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "Во входящем журнале нет подтверждения приёма G206-B."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s3",
+              "fragments": [
+                "2026-04-14T08:41:00+03:00 | Г-206 | поставщик отменил рейс"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-04-14T08:25:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Date: 2026-04-14T08:25:00+03:00",
+                "Отказываюсь от поездки. Снимите мою бронь полностью."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-04-14T08:41:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s3",
+              "fragments": [
+                "2026-04-14T08:41:00+03:00 | Г-206 | поставщик отменил рейс"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "delivery_receipt"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N11",
+    "group": "V06",
+    "topic": "Настоящий возврат по соседней брони",
+    "rationale": "У К-411 снят резерв H71. У К-414 действительно есть проводка возврата H74, но другая бронь не отвечает на вопрос клиента.",
+    "body": {
+      "case_id": "N11",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "authorization_release",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-09-11T13:02:00+03:00 | К-411 | бронь отменена поставщиком, операция H71"
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "К-411 · H71 · 95 USD",
+                "2026-09-10T18:05:00+03:00 | auth.open | резерв по H71",
+                "2026-09-11T13:04:00+03:00 | auth.reverse | полностью снят резерв по H71",
+                "Списаний по H71 нет."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-09-11T13:02:00+03:00 | К-411 | бронь отменена поставщиком, операция H71"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-09-11T13:02:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-09-11T13:02:00+03:00 | К-411 | бронь отменена поставщиком, операция H71"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "authorization_released",
+          "time": {
+            "role": "occurred",
+            "value": "2026-09-11T13:04:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-09-11T13:04:00+03:00 | auth.reverse | полностью снят резерв по H71"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N12",
+    "group": "V05",
+    "topic": "Дата операции против стандартной даты уведомления",
+    "rationale": "Получение в 16:34:27 позже операции в 16:30. Клиент прав относительно письма в 17:20, но оно отправлено уже после отмены.",
+    "body": {
+      "case_id": "N12",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "after_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Получено поставщиком: 2026-05-07T16:34:27+03:00",
+                "Отказываюсь от билета на маршрут 503. Переоформлять не нужно."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "2026-05-07T16:30:00+03:00 | заказ 503-К | отмена поставщиком проведена"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s3",
+              "fragments": [
+                "2026-05-07T16:30:00+03:00 | заказ 503-К | отмена поставщиком проведена"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-05-07T16:30:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s3",
+              "fragments": [
+                "2026-05-07T16:30:00+03:00 | заказ 503-К | отмена поставщиком проведена"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "role": "received",
+            "value": "2026-05-07T16:34:27+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Получено поставщиком: 2026-05-07T16:34:27+03:00",
+                "Отказываюсь от билета на маршрут 503. Переоформлять не нужно."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N13",
+    "group": "V04",
+    "topic": "Подтверждена только часть условий",
+    "rationale": "Для 235 вид во двор подтверждён, тишина остаётся открытым вопросом. Запросить у гостя ответ отеля именно по тишине в этом номере.",
+    "body": {
+      "case_id": "N13",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "conditional",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Берём 235 при двух условиях. Хочу окна во двор и тишину ночью. Если под окнами разгружают бельё, не подойдёт."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "По номеру 235 подтверждаю вид на внутренний двор. Ночью туда иногда заезжает машина прачечной, тишину подтвердить пока не можем."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "role": "sent",
+            "value": "2026-10-12T18:44:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено: 2026-10-12T18:44:00+03:00",
+                "Предлагаем переехать в номер 235. Категорию и срок проживания сохраним."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-10-12T18:50:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Написано: 2026-10-12T18:50:00+03:00",
+                "Берём 235 при двух условиях. Хочу окна во двор и тишину ночью. Если под окнами разгружают бельё, не подойдёт."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-10-12T18:51:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Доставлено отелю: 2026-10-12T18:51:00+03:00",
+                "Берём 235 при двух условиях. Хочу окна во двор и тишину ночью. Если под окнами разгружают бельё, не подойдёт."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "quiet_room"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N14",
+    "group": "V06",
+    "topic": "Ожидаемая разблокировка без совершённой операции",
+    "rationale": "Есть только плановая дата, факта снятия или возврата нет. В контракте нет отдельного статуса активного резерва. Передать на ручную сверку с банком.",
+    "body": {
+      "case_id": "N14",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "unconfirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-08-19T15:40:00+03:00 | auth.open | резерв 300 USD, В-728",
+                "Ожидаемое окончание блокировки: 2026-08-23T00:00:00+03:00",
+                "На 24 августа авторизация активна. Подтверждение снятия от банка не получено."
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "Плановая дата на экране может измениться. Доступный лимит ещё не восстановлен."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-08-20T13:00:00+03:00 | В-728 | гостиница отменила бронирование без штрафа"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-08-20T13:00:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-08-20T13:00:00+03:00 | В-728 | гостиница отменила бронирование без штрафа"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "human_review",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N15",
+    "group": "V02",
+    "topic": "Альтернативные подписи времени формы",
+    "rationale": "Нажатие «Отправить» и создание карточки фиксируют отправку и приём формы. Исходный отказ в ней только пересказан. Нужны оба почтовых документа.",
+    "body": {
+      "case_id": "N15",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "unconfirmed",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отказываюсь от поездки — так было написано в утреннем письме. Пришлите, пожалуйста, номер регистрации того письма.",
+                "Приложен файл набросок.txt. Заголовков и подтверждения доставки нет."
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Утреннего письма в выгрузке нет."
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-08-03T11:29:00+04:00 | рейс отменён поставщиком, заказ Р-733 снят"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-08-03T11:29:00+04:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-08-03T11:29:00+04:00 | рейс отменён поставщиком, заказ Р-733 снят"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-08-03T11:37:22+04:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "На устройстве нажали «Отправить»: 2026-08-03T11:37:22+04:00",
+                "Отказываюсь от поездки — так было написано в утреннем письме. Пришлите, пожалуйста, номер регистрации того письма."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-08-03T11:38:05+04:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Карточка создана в поддержке: 2026-08-03T11:38:05+04:00",
+                "Отказываюсь от поездки — так было написано в утреннем письме. Пришлите, пожалуйста, номер регистрации того письма."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "original_customer_message",
+          "delivery_receipt"
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "N16",
+    "group": "V05",
+    "topic": "Почтовый штамп в свободной форме",
+    "rationale": "Получение отказа произошло после операции 6 ноября в 23:38. Отметка перехода на 7 ноября относится только к письму.",
+    "body": {
+      "case_id": "N16",
+      "facts": [
+        {
+          "key": "withdrawal_timing",
+          "value": "after_supplier_cancel",
+          "evidence": [
+            {
+              "source_id": "s3",
+              "fragments": [
+                "Received by supplier: 2026-11-06T23:49:01+03:00",
+                "Больше не жду, отмените мою поездку К-312. Отказываюсь от всех вариантов."
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-11-06T23:38:00+03:00 | К-312 | оператор причала снял бронь по решению перевозчика"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "cancellation_status",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-11-06T23:38:00+03:00 | К-312 | оператор причала снял бронь по решению перевозчика"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "supplier_cancelled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-11-06T23:38:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "2026-11-06T23:38:00+03:00 | К-312 | оператор причала снял бронь по решению перевозчика"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_withdrawal",
+          "time": {
+            "role": "received",
+            "value": "2026-11-06T23:49:01+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s3",
+              "fragments": [
+                "Received by supplier: 2026-11-06T23:49:01+03:00",
+                "Больше не жду, отмените мою поездку К-312. Отказываюсь от всех вариантов."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N17",
+    "group": "V01",
+    "topic": "Время отправки и приёма ответа",
+    "rationale": "Согласие явное. Перевозчик получил его только в 15:18:07. Время в исходящем письме относится к отправке.",
+    "body": {
+      "case_id": "N17",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "confirmed",
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "In-Reply-To: предложение выезда в 19:45 вместо 18:30",
+                "Да, принимаю перенос выезда с 18:30 на 19:45. Спасибо!"
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "role": "sent",
+            "value": "2026-11-02T14:40:00+05:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "Отправлено: 2026-11-02T14:40:00+05:00",
+                "Можем предложить выезд в 19:45 вместо 18:30, без изменения тарифа."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "role": "sent",
+            "value": "2026-11-02T15:11:42+05:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Date: 2026-11-02T15:11:42+05:00",
+                "Да, принимаю перенос выезда с 18:30 на 19:45. Спасибо!"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "role": "received",
+            "value": "2026-11-02T15:18:07+05:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Received by supplier: 2026-11-02T15:18:07+05:00",
+                "Да, принимаю перенос выезда с 18:30 на 19:45. Спасибо!"
+              ]
+            },
+            {
+              "source_id": "s3",
+              "fragments": [
+                "2026-11-02T15:18:07+05:00 | входящий узел перевозчика | письмо принято"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "alternative_accepted",
+          "time": {
+            "role": "received",
+            "value": "2026-11-02T15:18:07+05:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Received by supplier: 2026-11-02T15:18:07+05:00",
+                "Да, принимаю перенос выезда с 18:30 на 19:45. Спасибо!"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  },
+  {
+    "case_id": "N18",
+    "group": "V03",
+    "topic": "Дата формирования выписки и дата движения",
+    "rationale": "Время проводки 9 декабря 02:03 по +03:00. В UTC это 23:03 предыдущего дня, через 15 минут после запроса. Отчёт сформирован 12 декабря.",
+    "body": {
+      "case_id": "N18",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "refund_settled",
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-12-08T22:48:00Z | return.submit | запрос передан банку; трасса SH-508"
+              ]
+            },
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Трасса: SH-508",
+                "Дата проводки по карте получателя: 2026-12-09T02:03:00+03:00",
+                "Кредитование карты получателя по указанной возвратной трассе завершено."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "payment_captured",
+          "time": {
+            "role": "occurred",
+            "value": "2026-12-05T15:02:02Z"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-12-05T15:02:02Z | capture | билет на шаттл оплачен"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_initiated",
+          "time": {
+            "role": "occurred",
+            "value": "2026-12-08T22:48:00Z"
+          },
+          "evidence": [
+            {
+              "source_id": "s1",
+              "fragments": [
+                "2026-12-08T22:48:00Z | return.submit | запрос передан банку; трасса SH-508"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_settled",
+          "time": {
+            "role": "occurred",
+            "value": "2026-12-09T02:03:00+03:00"
+          },
+          "evidence": [
+            {
+              "source_id": "s2",
+              "fragments": [
+                "Дата проводки по карте получателя: 2026-12-09T02:03:00+03:00",
+                "Трасса: SH-508",
+                "Кредитование карты получателя по указанной возвратной трассе завершено."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  }
+]

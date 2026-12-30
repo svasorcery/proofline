@@ -419,7 +419,7 @@ def test_citation_profile_normalizes_chronology_only_when_times_parse(times, ord
     ("folder", "reviewed", "expected"),
     [
         (V06_HOLD_OPENING, True, ["authorization_open_used_as_release"]),
-        (V06_HOLD_OPENING, False, []),
+        (V06_HOLD_OPENING, False, ["authorization_release_event_unverified"]),
         (V06_REVERSE, True, []),
     ],
 )

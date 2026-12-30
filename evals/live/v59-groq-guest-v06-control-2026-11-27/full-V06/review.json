@@ -1,0 +1,76 @@
+{
+  "fixture_case_id": "V06",
+  "technical_pass": true,
+  "provider_http_status": 200,
+  "quality_pass": true,
+  "error": null,
+  "usage": {
+    "queue_time": 0.210545153,
+    "total_time": 0.694847302,
+    "prompt_time": 0.217788698,
+    "total_tokens": 4393,
+    "prompt_tokens": 3974,
+    "completion_time": 0.477058604,
+    "completion_tokens": 419,
+    "completion_tokens_details": {
+      "reasoning_tokens": 185
+    }
+  },
+  "provider_error_code": null,
+  "provider_error_stage": null,
+  "provider_output_field_diagnostics": null,
+  "matches_v55_card_except_guest_id": true,
+  "all_citations_bound_to_guest_source_versions": true,
+  "raw_payment_outcome": "authorization_release",
+  "raw_timeline_event_types": [
+    "supplier_cancelled",
+    "authorization_released"
+  ],
+  "release_added_by_app": false,
+  "payment_citations": [
+    "2026-06-22T16:43:00+03:00 | auth.reverse | банк снял резерв по исходной авторизации",
+    "В связанных записях этой оплаты: запросов capture нет; строк в реестре списаний нет; запросов return.submit нет."
+  ],
+  "reference_checks": {
+    "case_id": "V06",
+    "runtime_valid": true,
+    "runtime_issues": [],
+    "facts_exact": true,
+    "evidence_complete": true,
+    "timeline_complete": true,
+    "followup_complete": true,
+    "readiness_ok": true,
+    "pack_pass": true,
+    "facts": [
+      {
+        "key": "cancellation_status",
+        "value_ok": true,
+        "evidence_ok": true
+      },
+      {
+        "key": "payment_outcome",
+        "value_ok": true,
+        "evidence_ok": true
+      }
+    ],
+    "missing_events": [],
+    "unsupported_event_indices": [],
+    "missing_requirements": [],
+    "extra_requirements": []
+  },
+  "blocking_issues": [],
+  "payment_facts": [
+    {
+      "key": "payment_outcome",
+      "value": "authorization_release"
+    },
+    {
+      "key": "cancellation_status",
+      "value": "confirmed"
+    }
+  ],
+  "event_types": [
+    "supplier_cancelled",
+    "authorization_released"
+  ]
+}

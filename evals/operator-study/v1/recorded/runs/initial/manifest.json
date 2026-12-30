@@ -1,0 +1,14 @@
+{
+  "model": "gpt-5.6-sol",
+  "effort": "low",
+  "max_calls": 27,
+  "utc_started": "2026-11-04T16:49:13Z",
+  "inputs_sha256": {
+    "scenario-fit-v2\\cases.json": "f9c2676d82777146f522c1b122e718b0cb9cd8872210ad9224f18df6858f1e39",
+    "scenario-fit-v2\\reference.json": "7a8eef9fd88350954f976f02bcc68e92df26bdb09f4a4b1700934033e18a999b",
+    "scenario-fit-v2\\policy.json": "1e33d504bc80bc67f031490fd0644566f321c69a8332293d524f3f2dcd399033",
+    "scenario-fit-v2\\METHOD.md": "c3e2ecaeff337cb60be16f111ffc8c0c90a14509fe49381329021678b1a35efb",
+    "scenario-fit-v2\\run_v2.py": "a6bf479fa6cfee85b6bd3c8c84fa8bf3ad1661c63d0ad911484166aead7cfa72",
+    "scenario-fit\\run.py": "b8c27a8a0d63843209c0de869c4b2993220a9f8c6a784a150c5c7e7fbfb8ff57"
+  }
+}

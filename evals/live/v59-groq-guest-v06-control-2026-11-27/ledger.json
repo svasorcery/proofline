@@ -1,0 +1,19 @@
+{
+  "max_requests": 1,
+  "approved_budget_usd": 0,
+  "attempts": [
+    {
+      "condition": "full-V06",
+      "case_id": "6ba58cd8-d062-4d7a-976c-a1cf3977bdcb",
+      "idempotency_key": "groq-free-guest-v59-v06-20261127",
+      "started_at": "2026-11-27T16:33:16.192811+00:00",
+      "request": {
+        "mode": "live",
+        "expected_case_version": 1
+      },
+      "application_http_status": 201,
+      "finished_at": "2026-11-27T16:33:19.169695+00:00"
+    }
+  ],
+  "stopped": true
+}

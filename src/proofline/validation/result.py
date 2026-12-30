@@ -28,23 +28,48 @@ type IssueCode = Literal[
     "premature_readiness",
     "missing_followup",
     "acceptance_fact_event_conflict",
+    "hotel_room_conditions",
+    "hotel_guest_declined",
+    "hotel_guest_proof_missing",
+    "hotel_room_proof_missing",
+    "hotel_missing_condition",
+    "hotel_acceptance_unsupported",
+    "departure_consent_missing",
+    "departure_event_unsupported",
+    "departure_reply_already_received",
     "send_header_missing_from_send",
     "reply_text_missing_from_send",
     "receipt_record_missing_from_receipt",
     "required_timeline_event_missing",
     "receipt_time_used_as_sending",
+    "support_form_send_missing",
+    "support_form_send_conflict",
+    "support_form_receipt_conflict",
     "notification_time_used_as_cancellation",
+    "document_time_used_as_cancellation",
     "authorization_open_used_as_release",
+    "authorization_release_unverified",
+    "authorization_release_event_unverified",
     "authorization_open_used_as_capture",
     "withdrawal_timing_without_original",
+    "withdrawal_message_mismatch",
+    "withdrawal_order_mismatch",
+    "withdrawal_order_equal",
+    "withdrawal_order_unverified",
+    "withdrawal_message_unverified",
     "withdrawal_proof_request_incomplete",
     "withdrawal_refusal_text_missing",
     "follow_up_out_of_scope",
     "follow_up_already_covered",
     "reviewed_refund_sources_unavailable",
     "refund_settlement_link_missing",
+    "refund_booking_mismatch",
+    "refund_booking_unverified",
     "refund_event_evidence_missing",
+    "refund_posting_time_mismatch",
     "refund_fact_event_conflict",
+    "release_not_refund",
+    "release_not_settlement_event",
 ]
 
 _MESSAGES: dict[IssueCode, str] = {
@@ -76,24 +101,82 @@ _MESSAGES: dict[IssueCode, str] = {
         "Неподтверждённые факты или нерешённые условия исключают готовность данных."
     ),
     "missing_followup": "Для запроса доказательств нужен конкретный следующий шаг.",
+    "hotel_room_conditions": "Проверьте оба условия гостя для одного номера.",
+    "hotel_guest_declined": "Гость отказался от предложенного номера.",
+    "hotel_guest_proof_missing": "Подкрепите вывод полным ответом самого гостя. "
+    "Запись отеля о выдаче ключа не подтверждает согласие.",
+    "hotel_room_proof_missing": "Добавьте цитату отеля о подтверждённом условии "
+    "именно для выбранного номера.",
+    "hotel_missing_condition": "Запросите недостающие подтверждения для одного номера.",
+    "hotel_acceptance_unsupported": "Уберите событие принятия. В материалах нет "
+    "безусловного согласия гостя на переселение.",
     "acceptance_fact_event_conflict": (
         "Принятие альтернативы требует подтверждённого безусловного согласия."
+    ),
+    "departure_consent_missing": (
+        "Нужен полный ответ клиента с явным согласием на предложенное время выезда. "
+        "Проверьте последнее письмо. Если ответ неоднозначен, запросите уточнение."
+    ),
+    "departure_reply_already_received": (
+        "В хронологии уже есть полный ответ с прямым согласием на предложенное время. "
+        "Сверьте последнее письмо и уберите повторный запрос оригинала."
+    ),
+    "departure_event_unsupported": (
+        "Удалите принятие альтернативы либо подтвердите его полным ответом клиента "
+        "и временем получения этого письма."
     ),
     "send_header_missing_from_send": "Добавьте заголовок письма со временем отправки.",
     "reply_text_missing_from_send": "Добавьте к событию отправки цитату из ответа клиента.",
     "receipt_record_missing_from_receipt": "Приведите строку журнала о получении.",
     "required_timeline_event_missing": "В хронологии пропущено подтверждённое событие.",
     "receipt_time_used_as_sending": "Добавьте отдельную цитату со временем отправки.",
+    "support_form_send_missing": (
+        "В хронологии нет отправки формы в поддержку. Добавьте её с отметкой из документа."
+    ),
+    "support_form_receipt_conflict": (
+        "Сверьте создание карточки с приёмом формы в поддержку. Это отдельное событие, "
+        "которое не подтверждает доставку исходного письма об отказе."
+    ),
+    "support_form_send_conflict": (
+        "Сверьте время отправки формы и приведите строку отправки из исходного документа. "
+        "Получение формы — отдельное событие."
+    ),
     "notification_time_used_as_cancellation": (
         "Время отправки уведомления не подтверждает время отмены. "
         "Укажите время операции поставщика по журналу."
     ),
+    "document_time_used_as_cancellation": (
+        "Время формирования документа не подтверждает время отмены. "
+        "Укажите время операции поставщика и приведите подтверждающую цитату."
+    ),
     "authorization_open_used_as_release": "Укажите время снятия резерва по записи auth.reverse.",
+    "authorization_release_unverified": (
+        "Снятие резерва не подтверждено. Плановый срок и отмена брони не доказывают "
+        "разблокировку. Нужна полная строка о выполненной операции auth.reverse."
+    ),
+    "authorization_release_event_unverified": (
+        "Сверьте время снятия с фактической операцией auth.reverse в платёжном журнале. "
+        "Если есть только ожидаемый срок, уберите событие снятия из хронологии."
+    ),
     "authorization_open_used_as_capture": (
         "Открытие резерва не подтверждает списание. Приведите отдельную запись о списании."
     ),
     "withdrawal_timing_without_original": (
         "Для вывода о времени отказа нужны исходное письмо и отметка о его получении."
+    ),
+    "withdrawal_message_mismatch": "Квитанция относится к другому письму.",
+    "withdrawal_order_mismatch": "Вывод о порядке событий противоречит отметкам времени.",
+    "withdrawal_order_equal": (
+        "Отказ получен одновременно с отменой. Порядок не установлен. "
+        "Выберите «Не подтверждено» и передайте на ручную проверку."
+    ),
+    "withdrawal_order_unverified": (
+        "Для сравнения нужны однозначные отметки получения отказа и фактической отмены. "
+        "Время отправки письма не подтверждает его получение."
+    ),
+    "withdrawal_message_unverified": (
+        "Не удалось связать отказ с доставкой. Проверьте оригинал и квитанцию "
+        "с одним и тем же Message-ID."
     ),
     "withdrawal_proof_request_incomplete": "Запросите исходное письмо и отметку о его получении.",
     "withdrawal_refusal_text_missing": "Добавьте к факту текст отказа из исходного письма.",
@@ -101,11 +184,29 @@ _MESSAGES: dict[IssueCode, str] = {
     "follow_up_already_covered": "Оригинал ответа уже есть в выбранных источниках.",
     "reviewed_refund_sources_unavailable": "Сверьте подтверждение возврата с текущими источниками.",
     "refund_settlement_link_missing": (
-        "Свяжите запись о запуске возврата с выпиской и приведите подтверждение зачисления."
+        "Сверьте трассу запроса return.submit с выпиской. Нужны подтверждение зачисления "
+        "на карту и событие с датой проводки из той же выписки."
+    ),
+    "refund_booking_mismatch": "Зачисление относится к другой брони или операции.",
+    "refund_booking_unverified": (
+        "Не удалось связать зачисление с одной бронью и операцией. "
+        "Сверьте номер брони, операцию в реестре и выписку."
+    ),
+    "refund_posting_time_mismatch": (
+        "Сверьте время зачисления на карту. Дата выдачи справки не подтверждает дату операции."
     ),
     "refund_event_evidence_missing": "Добавьте цитату об этой банковской операции из источника.",
     "refund_fact_event_conflict": (
         "Выписка подтверждает зачисление возврата, а факт указывает другой исход платежа."
+    ),
+    "release_not_refund": (
+        "Снятие резерва не подтверждает зачисление возврата. "
+        "Если списания не было, выберите «Снята блокировка средств». "
+        "Для возврата нужны отдельная банковская проводка и её подтверждение в хронологии."
+    ),
+    "release_not_settlement_event": (
+        "Событие «Возврат зачислен» требует отдельной проводки из выписки по этой оплате. "
+        "Проверьте время операции и цитату. Запись auth.reverse означает снятие резерва."
     ),
 }
 
@@ -114,10 +215,11 @@ _MESSAGES: dict[IssueCode, str] = {
 class ValidationIssue:
     code: IssueCode
     path: FieldPath
+    detail: str | None = None
 
     @property
     def message(self) -> str:
-        return _MESSAGES[self.code]
+        return self.detail or _MESSAGES[self.code]
 
 
 @dataclass(frozen=True, slots=True)

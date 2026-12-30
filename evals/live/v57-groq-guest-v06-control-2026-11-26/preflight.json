@@ -1,0 +1,13 @@
+{
+  "fixture_case_id": "V06",
+  "request_sha256": "cb0f37a80ba7c9e96a7cdf66793b2db03c5b41f4cc8364ee064a408d9a49fe83",
+  "isolated_guests": 2,
+  "cases_per_guest": 6,
+  "live_provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "configured_prompt_profile": "v3.2",
+  "effective_request_profile": "groq-chat_completions-v33-citation-ids-test-v1-case-evidence-v1",
+  "effective_prompt_version": "proofline-responses-prompt-v3-candidate-1-choices-v1-confirmations-example-v1-citation-ids-v1-timeline-example-v1-bank-operations-v1",
+  "matches_v55_except_guest_ids": true,
+  "model_calls": 0
+}

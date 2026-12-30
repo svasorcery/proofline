@@ -1,0 +1,14 @@
+{
+  "sent_at": "2026-11-27T08:17:55.485330+00:00",
+  "request_sha256": "87c407ad59f1e40eb525a020d617806db17ac199dc64dbfc82e3a8041b8a77e8",
+  "http_status": 200,
+  "rate_limit_headers": {
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "999",
+    "x-ratelimit-remaining-tokens": "3826",
+    "x-ratelimit-reset-requests": "1m26.4s",
+    "x-ratelimit-reset-tokens": "31.305s"
+  },
+  "provider_request_id": "req_01m8e1a7caezg8rrbxq9qqr7sc"
+}

@@ -222,11 +222,11 @@ def test_citation_profile_persists_original_ids_and_canonical_card(
             ]
         if variant in {"wrong_event", "empty_timeline"}:
             assert proposal["status"] == "blocked_for_approval"
-            assert [issue["code"] for issue in proposal["blocking_issues"]] == [
-                "reply_text_missing_from_send"
+            assert [issue["code"] for issue in proposal["blocking_issues"]] == (
+                ["reply_text_missing_from_send"]
                 if variant == "wrong_event"
-                else "required_timeline_event_missing"
-            ]
+                else ["support_form_send_missing", "required_timeline_event_missing"]
+            )
         else:
             assert proposal["status"] == "needs_operator_review"
             assert not proposal["blocking_issues"]

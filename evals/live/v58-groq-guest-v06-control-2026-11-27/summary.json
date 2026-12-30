@@ -1,0 +1,96 @@
+{
+  "provider_attempts": 1,
+  "retries": 0,
+  "approved_budget_usd": 0,
+  "account_tier": "Free as confirmed in GroqCloud Console",
+  "technical_passes": 1,
+  "quality_passes": 0,
+  "case": {
+    "fixture_case_id": "V06",
+    "technical_pass": true,
+    "provider_http_status": 200,
+    "quality_pass": false,
+    "error": null,
+    "usage": {
+      "queue_time": 0.138945533,
+      "total_time": 0.777012682,
+      "prompt_time": 0.244924657,
+      "total_tokens": 4489,
+      "prompt_tokens": 4018,
+      "completion_time": 0.532088025,
+      "completion_tokens": 471,
+      "completion_tokens_details": {
+        "reasoning_tokens": 208
+      }
+    },
+    "provider_error_code": null,
+    "provider_error_stage": null,
+    "provider_output_field_diagnostics": null,
+    "matches_v55_card_except_guest_id": false,
+    "all_citations_bound_to_guest_source_versions": true,
+    "raw_timeline_event_types": [
+      "supplier_cancelled",
+      "payment_captured",
+      "authorization_released"
+    ],
+    "release_added_by_app": false,
+    "payment_citations": [
+      "2026-06-22T16:43:00+03:00 | auth.reverse | банк снял резерв по исходной авторизации"
+    ],
+    "reference_checks": {
+      "case_id": "V06",
+      "runtime_valid": false,
+      "runtime_issues": [
+        "premature_readiness"
+      ],
+      "facts_exact": false,
+      "evidence_complete": false,
+      "timeline_complete": false,
+      "followup_complete": true,
+      "readiness_ok": true,
+      "pack_pass": false,
+      "facts": [
+        {
+          "key": "cancellation_status",
+          "value_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "key": "payment_outcome",
+          "value_ok": false,
+          "evidence_ok": false
+        }
+      ],
+      "missing_events": [],
+      "unsupported_event_indices": [
+        0
+      ],
+      "missing_requirements": [],
+      "extra_requirements": []
+    },
+    "blocking_issues": [
+      {
+        "code": "premature_readiness",
+        "path": [
+          "readiness"
+        ],
+        "message": "Неподтверждённые факты или нерешённые условия исключают готовность данных."
+      }
+    ],
+    "payment_facts": [
+      {
+        "key": "payment_outcome",
+        "value": "unconfirmed"
+      },
+      {
+        "key": "cancellation_status",
+        "value": "confirmed"
+      }
+    ],
+    "event_types": [
+      "payment_captured",
+      "supplier_cancelled",
+      "authorization_released"
+    ]
+  }
+}

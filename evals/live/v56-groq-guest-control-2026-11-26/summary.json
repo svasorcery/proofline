@@ -1,0 +1,20 @@
+{
+  "provider_attempts": 1,
+  "retries": 0,
+  "approved_budget_usd": 0,
+  "account_tier": "Free as confirmed in GroqCloud Console",
+  "technical_passes": 0,
+  "quality_passes": 0,
+  "case": {
+    "fixture_case_id": "V06",
+    "technical_pass": false,
+    "provider_http_status": 400,
+    "quality_pass": false,
+    "error": {
+      "code": "INVALID_MODEL_OUTPUT",
+      "message": "Live analysis failed; no automatic retry was made."
+    },
+    "usage": null,
+    "provider_error_code": "json_validate_failed"
+  }
+}
