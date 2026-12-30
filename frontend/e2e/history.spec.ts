@@ -2,6 +2,45 @@ import { expect, test } from '@playwright/test';
 import type { CaseDetail, ProposalView } from '../src/api-types';
 import { startReplay } from './helpers';
 
+test('a later edit does not replace the question of the selected review', async ({
+  page,
+  request,
+}) => {
+  const url = '/api/v1/cases/V03';
+  const read = async () => (await (await request.get(url)).json()) as CaseDetail;
+  await page.goto('/cases/V03');
+  await startReplay(page);
+  const current = await read();
+  const changed = 'Уточняю вопрос. Когда банк подтвердил проводку?';
+  const result = await request.patch(url, {
+    data: { expected_case_version: current.version, user_text: changed },
+  });
+  expect(result.ok()).toBeTruthy();
+  try {
+    await page.reload();
+    const snapshot = page.getByRole('region', { name: 'Вопрос клиента в выбранной версии' });
+    await expect(snapshot.locator('blockquote')).toHaveText(current.user_text);
+    await expect(snapshot).toContainText('Текущий текст отличается');
+    await page.getByText(/^Обращение и источники/).click();
+    await expect(page.getByText(changed, { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Изменить обращение', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Текст обращения', exact: true })).toHaveValue(
+      changed,
+    );
+  } finally {
+    const restored = await request.patch(url, {
+      data: { expected_case_version: (await read()).version, user_text: current.user_text },
+    });
+    expect(restored.ok()).toBeTruthy();
+    // Restoring the text creates a new content revision. The old review stays stale.
+    await page.reload();
+    await startReplay(page);
+    await expect(page.getByRole('region', { name: 'Вопрос клиента', exact: true })).toContainText(
+      current.user_text,
+    );
+  }
+});
+
 test('source changes make approval historical while evidence keeps its original version', async ({
   page,
   request,

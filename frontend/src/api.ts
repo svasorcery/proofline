@@ -129,6 +129,7 @@ export function command<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (key !== undefined) headers['Idempotency-Key'] = key;
+  if (method === 'POST' && path.endsWith('/runs')) headers.Prefer = 'respond-async';
   return api<T>(path, { method, body: JSON.stringify(body), headers });
 }
 

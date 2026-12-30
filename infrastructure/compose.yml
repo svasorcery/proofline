@@ -24,6 +24,7 @@ services:
       DEV_ORIGINS: ${DEV_ORIGINS:-[]}
       PROOFLINE_FIXTURES_DIR: /app/fixtures
       GUEST_MODE: ${GUEST_MODE:-false}
+      AUTO_PREPARE_REPLAY: ${AUTO_PREPARE_REPLAY:-true}
       LIVE_ENABLED: ${LIVE_ENABLED:-false}
       LLM_PROVIDER: ${LLM_PROVIDER:-openai}
       LLM_MODEL: ${LLM_MODEL:-}

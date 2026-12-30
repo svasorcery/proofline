@@ -77,6 +77,7 @@ describe('API transport', () => {
     const [path, options] = fetch.mock.calls[0]!;
     expect(path).toBe('/api/v1/cases/V04/runs');
     expect(new Headers(options.headers).get('Idempotency-Key')).toBe('same-attempt');
+    expect(new Headers(options.headers).get('Prefer')).toBe('respond-async');
   });
 
   it('marks failed reads as unavailable without claiming a write outcome', async () => {

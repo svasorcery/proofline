@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { CaseDetail, SourceView, FactKey } from './api-types';
 import { label } from './labels';
 import { JsonDetails } from './shared';
@@ -16,13 +16,78 @@ const factKeys: FactKey[] = [
   'cancellation_status',
 ];
 
+export function CustomerQuestion({ text, historical }: { text: string; historical: boolean }) {
+  const message = useRef<HTMLQuoteElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  useLayoutEffect(() => {
+    const node = message.current;
+    if (!node || expanded) return;
+    const measure = () => setOverflows(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [text, expanded]);
+
+  return (
+    <section className="customer-question" aria-labelledby="question-label">
+      <h2 className="eyebrow" id="question-label">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z" />
+          <path d="M7.5 9h9m-9 4H14" />
+        </svg>
+        {historical ? 'Вопрос клиента в выбранной версии' : 'Вопрос клиента'}
+      </h2>
+      <blockquote
+        className="user-text"
+        ref={message}
+        id="customer-message"
+        data-expanded={expanded}
+      >
+        {text}
+      </blockquote>
+      {overflows && (
+        <button
+          type="button"
+          className="text-button"
+          aria-expanded={expanded}
+          aria-controls="customer-message"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? 'Свернуть вопрос' : 'Показать вопрос полностью'}
+        </button>
+      )}
+      {historical && (
+        <p className="subtle">
+          Текущий текст отличается. Он доступен в разделе «Обращение и источники».
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function CaseInput({
   data,
+  showCurrentText = false,
   busy,
   write,
   onRead,
 }: {
   data: CaseDetail;
+  showCurrentText?: boolean;
   busy: boolean;
   write: Write;
   onRead: (source: SourceView) => Promise<void>;
@@ -31,6 +96,7 @@ export function CaseInput({
   const [add, setAdd] = useState(false);
   const [sourceEdit, setSourceEdit] = useState<string | null>(null);
   const [readError, setReadError] = useState('');
+  const closed = data.status === 'closed';
   const [selection, setSelection] = useState<{
     id: string;
     value: boolean;
@@ -46,12 +112,14 @@ export function CaseInput({
       </summary>
       <div className="input-content stack">
         <div className="section-heading">
-          <h2>Исходное обращение</h2>
-          <button className="secondary" disabled={busy} onClick={() => setEdit(!edit)}>
-            {edit ? 'Закрыть редактор обращения' : 'Изменить обращение'}
-          </button>
+          <h2>{showCurrentText ? 'Текущее обращение' : 'Параметры обращения'}</h2>
+          {!closed ? (
+            <button className="secondary" disabled={busy} onClick={() => setEdit(!edit)}>
+              {edit ? 'Закрыть редактор обращения' : 'Изменить обращение'}
+            </button>
+          ) : null}
         </div>
-        <p className="user-text">{data.user_text}</p>
+        {showCurrentText && <p className="user-text">{data.user_text}</p>}
         <div className="tag-list">
           {data.requested_fact_keys.map((f) => (
             <span className="tag" key={f}>
@@ -59,7 +127,7 @@ export function CaseInput({
             </span>
           ))}
         </div>
-        {edit ? (
+        {edit && !closed ? (
           <CaseForm
             key={data.id}
             data={data}
@@ -74,14 +142,18 @@ export function CaseInput({
         />
         <div className="section-heading">
           <h2>Каталог источников</h2>
-          <button className="secondary" disabled={busy} onClick={() => setAdd(!add)}>
-            {add ? 'Закрыть форму источника' : '+ Добавить источник'}
-          </button>
+          {!closed ? (
+            <button className="secondary" disabled={busy} onClick={() => setAdd(!add)}>
+              {add ? 'Закрыть форму источника' : '+ Добавить источник'}
+            </button>
+          ) : null}
         </div>
-        <p className="subtle">
-          Изменение выбранного текста или состава источников делает прежний разбор устаревшим.
-        </p>
-        {add ? (
+        {!closed ? (
+          <p className="subtle">
+            Изменение выбранного текста или состава источников делает прежний разбор устаревшим.
+          </p>
+        ) : null}
+        {add && !closed ? (
           <SourceForm data={data} busy={busy} write={write} done={() => setAdd(false)} />
         ) : null}
         <ul className="source-list">
@@ -119,7 +191,7 @@ export function CaseInput({
                 <div className="inline">
                   <button
                     className="text-button"
-                    disabled={busy || !s.current_version_id}
+                    disabled={(!closed && busy) || !s.current_version_id}
                     onClick={async () => {
                       setReadError('');
                       try {
@@ -131,16 +203,18 @@ export function CaseInput({
                   >
                     Открыть текст
                   </button>
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => setSourceEdit(sourceEdit === s.source_id ? null : s.source_id)}
-                  >
-                    Изменить источник
-                  </button>
+                  {!closed ? (
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => setSourceEdit(sourceEdit === s.source_id ? null : s.source_id)}
+                    >
+                      Изменить источник
+                    </button>
+                  ) : null}
                 </div>
               </div>
-              {sourceEdit === s.source_id ? (
+              {sourceEdit === s.source_id && !closed ? (
                 <SourceForm
                   key={s.source_id}
                   data={data}
@@ -283,7 +357,7 @@ function SourceForm({
           <label>
             Тип источника
             <select name="kind" defaultValue={source?.kind ?? 'document'}>
-              {['document', 'provider_log', 'payment_ledger'].map((k) => (
+              {['document', 'guest_message', 'provider_log', 'payment_ledger'].map((k) => (
                 <option key={k} value={k}>
                   {label(k)}
                 </option>

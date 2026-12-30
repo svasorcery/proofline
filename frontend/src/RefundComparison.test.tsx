@@ -119,7 +119,15 @@ it('does not offer to copy a request for a statement that already proves the ref
     locator: null,
     requirements: ['bank_settlement_document'],
   };
-  const card = () => <ProposalRead proposal={view} onEvidence={() => {}} />;
+  const card = () => (
+    <ProposalRead
+      proposal={view}
+      disabled={false}
+      onEvidence={() => {}}
+      onStep={async () => {}}
+      onTransfer={async () => {}}
+    />
+  );
   const panel = render(card());
   expect(screen.getByText('Нужна выписка о зачислении')).toBeVisible();
   expect(screen.getByText('Скопировать требования')).toBeVisible();

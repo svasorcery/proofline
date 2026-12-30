@@ -8,9 +8,20 @@ test('create a case and version a source as safe plain text without a replay fal
   await page
     .getByRole('textbox', { name: 'Название', exact: true })
     .fill('Учебная проверка источника');
-  await page.getByLabel('Текст обращения', { exact: true }).fill('Проверьте исходный документ.');
+  const question =
+    'Проверьте исходный документ.\n<img src=x>\n' + 'А'.repeat(480) + '\nЭто мой вопрос.';
+  await page.getByLabel('Текст обращения', { exact: true }).fill(question);
   await page.getByRole('button', { name: 'Создать обращение', exact: true }).click();
   await expect(page).toHaveURL(/\/cases\/[^/]+$/);
+  await expect(page.getByRole('button', { name: 'Повторный анализ' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Режим анализа' })).toBeVisible();
+  const message = page.getByRole('region', { name: 'Вопрос клиента' }).locator('blockquote');
+  await expect(message).toHaveJSProperty('textContent', question);
+  await expect(message.locator('img')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Показать вопрос полностью' }).click();
+  expect(await message.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  await page.getByRole('button', { name: 'Свернуть вопрос' }).click();
+  expect(await message.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
   await page.getByText('Обращение и источники', { exact: false }).click();
   await page.getByRole('button', { name: '+ Добавить источник' }).click();
   await page.getByLabel('Название источника', { exact: true }).fill('Документ с Unicode');

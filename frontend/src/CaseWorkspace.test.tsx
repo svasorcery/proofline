@@ -74,6 +74,93 @@ function run(id: string, status: 'failed' | 'succeeded', startedAt: string): Run
 beforeEach(() => vi.clearAllMocks());
 
 describe('CaseWorkspace', () => {
+  it('continues a withdrawal with the documents the operator actually reviewed', async () => {
+    const user = userEvent.setup();
+    const letter = { ...data.sources[0]!, title: 'Письмо' };
+    const receipt = { ...letter, source_id: 'r', current_version_id: 'v2', title: 'Квитанция' };
+    const current = {
+      ...data,
+      status: 'stale',
+      current_proposal_revision_id: 'parent',
+      sources: [letter, receipt],
+    };
+    const proposal: ProposalView = {
+      id: 'parent',
+      created_at: data.updated_at,
+      analysis_run_id: 'a',
+      parent_revision_id: null,
+      origin: 'model',
+      content_revision: 1,
+      input_digest: 'digest',
+      source_bindings: {},
+      body_sha256: 'hash',
+      reason: null,
+      validation_current: true,
+      status: 'stale',
+      latest_validation: null,
+      decision: null,
+      decision_current: false,
+      room_consent_valid: false,
+      case_id: data.id,
+      case_version: data.version,
+      active: true,
+      stale: true,
+      snapshot: run('a', 'succeeded', data.updated_at).snapshot,
+      body: {
+        case_id: data.id,
+        facts: [],
+        timeline: [],
+        readiness: 'request_evidence',
+        follow_up: {
+          action: 'ask_user',
+          locator: null,
+          requirements: ['original_customer_message', 'delivery_receipt'],
+        },
+      },
+      withdrawal_source_ids: ['s', 'r'],
+      blocking_issues: [],
+      validations: [],
+    };
+    vi.mocked(api).mockImplementation(async (path) => {
+      if (path === '/cases/V01') return current;
+      if (path.endsWith('/proposals')) return [proposal];
+      if (path.endsWith('/capabilities')) return { live_available: false };
+      if (path.endsWith('/sources/s/versions/v1'))
+        return { id: 'v1', text: 'Отказываюсь от поездки.' };
+      if (path.endsWith('/sources/r/versions/v2'))
+        return { id: 'v2', text: 'Получено поставщиком: 2026-09-18T09:07:00+03:00' };
+      return [];
+    });
+    render(<CaseWorkspace caseId="V01" />);
+    await user.click(await screen.findByRole('button', { name: 'Продолжить разбор' }));
+    await user.selectOptions(await screen.findByLabelText('Оригинал письма'), 's');
+    expect(screen.getByText('Отказываюсь от поездки.')).toBeVisible();
+    await user.click(screen.getByLabelText(/В оригинале клиент явно/));
+    await user.selectOptions(screen.getByLabelText('Подтверждение доставки'), 'r');
+    const check = screen.getByLabelText(/Клиент явно отказался/);
+    expect(check).not.toBeChecked();
+    expect(screen.getByText(/Получено поставщиком: 2026/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Основание для новой версии'), {
+      target: { value: 'Оба документа сверены' },
+    });
+    const save = screen.getByRole('button', { name: 'Сохранить новую версию' });
+    expect(save).toBeDisabled();
+    await user.click(check);
+    await user.click(save);
+    expect(command).toHaveBeenCalledExactlyOnceWith(
+      '/proposals/parent/withdrawal-evidence',
+      'POST',
+      {
+        original: { source_id: 's', source_version_id: 'v1' },
+        receipt: { source_id: 'r', source_version_id: 'v2' },
+        verified: true,
+        reason: 'Оба документа сверены',
+        expected_case_version: 1,
+      },
+      undefined,
+    );
+  });
+
   it.each(['model', 'operator'] as const)(
     'shows Live provenance for a selected %s revision while Replay is selected',
     async (origin) => {
@@ -125,9 +212,9 @@ describe('CaseWorkspace', () => {
       const current = origin === 'operator' ? child : root;
       vi.mocked(api).mockImplementation(async (path) =>
         path === '/cases/V01/capabilities'
-          ? { live_available: false, live_reason: 'LIVE_DISABLED', live_model: null }
+          ? { live_available: true, live_reason: null, live_model: 'configured-test-model' }
           : path === '/cases/V01'
-            ? { ...data, current_proposal_revision_id: current.id }
+            ? { ...data, status: current.status, current_proposal_revision_id: current.id }
             : path.endsWith('/proposals')
               ? [root, child]
               : path.endsWith('/runs')
@@ -140,6 +227,18 @@ describe('CaseWorkspace', () => {
           ? /Основа правки: Live · новый вызов модели · Anthropic · actual-live-model/
           : /Происхождение: Live · новый вызов модели · Anthropic · actual-live-model/;
       expect(await screen.findByText(text)).toBeVisible();
+      const toggle = screen.getByRole('button', { name: 'Повторный анализ' });
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('combobox', { name: 'Режим анализа' })).toBeNull();
+      await userEvent.click(toggle);
+      const mode = screen.getByRole('combobox', { name: 'Режим анализа' });
+      expect(mode).toHaveValue('replay');
+      await userEvent.selectOptions(mode, 'live');
+      expect(screen.getByRole('button', { name: 'Запустить Live' })).toBeEnabled();
+      await userEvent.click(toggle);
+      expect(screen.getByText(text)).toBeVisible();
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(toggle);
       expect(screen.getByRole('combobox', { name: 'Режим анализа' })).toHaveValue('replay');
       expect(command).not.toHaveBeenCalled();
     },

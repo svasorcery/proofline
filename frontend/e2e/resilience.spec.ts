@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { CaseDetail, RunView } from '../src/api-types';
-import { startReplay } from './helpers';
+import { showRunControls, startReplay } from './helpers';
 
 test('lost run response is reconciled with the same key and creates one run', async ({
   page,
@@ -20,6 +20,7 @@ test('lost run response is reconciled with the same key and creates one run', as
     } else await route.fulfill({ response });
   });
   await page.goto('/cases/V02');
+  await showRunControls(page);
   await page.getByRole('button', { name: 'Запустить Replay' }).click();
   await expect(page.getByText('Исход запроса неизвестен', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Проверить результат запроса' }).click();
@@ -37,6 +38,7 @@ test('refresh and a new active replay preserve the proposal draft', async ({ pag
   await startReplay(page);
   await page.getByRole('button', { name: 'Исправить разбор', exact: true }).click();
   await page.getByLabel('Причина исправления', { exact: true }).fill('Черновик с ручной проверкой');
+  await showRunControls(page);
   const runDone = page.waitForResponse(
     (r) => r.url().endsWith('/cases/V03/runs') && r.request().method() === 'POST',
   );
