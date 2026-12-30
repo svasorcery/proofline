@@ -16,6 +16,7 @@ const data: CaseDetail = {
   content_revision: 1,
   current_proposal_revision_id: null,
   analysis_running: false,
+  blocking_issue_count: 0,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
   sources: [

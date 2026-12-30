@@ -26,6 +26,7 @@ function proposal(overrides: Partial<ProposalView> = {}): ProposalView {
     blocking_issues: [],
     decision: null,
     decision_current: false,
+    room_consent_valid: false,
     case_version: 7,
     snapshot: {
       case_id: 'V04',

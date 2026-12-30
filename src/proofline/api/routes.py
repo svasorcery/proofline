@@ -12,12 +12,17 @@ from proofline.application.commands import (
     CaseCreate,
     CasePatch,
     DecisionCreate,
+    DepartureReplyCreate,
+    GuestReplyCreate,
+    HotelReplyCreate,
+    RelocationCommand,
     RevisionCreate,
     RunCreate,
     SourceCreate,
     SourcePatch,
     SourceVersionCreate,
     VersionCommand,
+    WithdrawalEvidenceCreate,
 )
 from proofline.application.errors import ApplicationError
 from proofline.application.service import WorkflowService
@@ -28,6 +33,8 @@ from proofline.application.views import (
     CaseStatus,
     DecisionView,
     ProposalView,
+    RelocationStepView,
+    RelocationView,
     RunView,
     SourceVersionView,
 )
@@ -90,10 +97,17 @@ def register_routes(app: FastAPI, service: WorkflowService) -> None:
     def list_cases(
         guest_id: GuestOwner,
         status: CaseStatus | None = None,
+        relocation_only: bool = False,
         limit: Annotated[int, Query(ge=1, le=100)] = 50,
         offset: Annotated[int, Query(ge=0)] = 0,
     ) -> CasePage:
-        return service.cases.list(status=status, limit=limit, offset=offset, guest_id=guest_id)
+        return service.cases.list(
+            status=status,
+            limit=limit,
+            offset=offset,
+            guest_id=guest_id,
+            relocation_only=relocation_only,
+        )
 
     @router.post("/cases", response_model=CaseDetail, status_code=201)
     def create_case(command: CaseCreate, guest_id: GuestOwner) -> CaseDetail:
@@ -106,6 +120,21 @@ def register_routes(app: FastAPI, service: WorkflowService) -> None:
     @router.get("/cases/{case_id}/capabilities", response_model=Capabilities)
     def case_capabilities(case_id: str, guest_id: GuestOwner) -> Capabilities:
         return service.capabilities(case_id, guest_id=guest_id)
+
+    @router.post(
+        "/cases/{case_id}/relocation/steps", response_model=RelocationStepView, status_code=201
+    )
+    def advance_relocation(
+        case_id: str,
+        command: RelocationCommand,
+        key: IdempotencyKey,
+        response: Response,
+        guest_id: GuestOwner,
+    ) -> RelocationStepView:
+        step, response.status_code = service.relocations.advance(
+            case_id, command, key, guest_id=guest_id
+        )
+        return step
 
     @router.patch("/cases/{case_id}", response_model=CaseDetail)
     def update_case(case_id: str, command: CasePatch, guest_id: GuestOwner) -> CaseDetail:
@@ -191,6 +220,53 @@ def register_routes(app: FastAPI, service: WorkflowService) -> None:
         revision_id: str, command: RevisionCreate, guest_id: GuestOwner
     ) -> ProposalView:
         return service.proposals.revise(revision_id, command, guest_id=guest_id)
+
+    @router.post(
+        "/proposals/{revision_id}/departure-replies", response_model=ProposalView, status_code=201
+    )
+    def record_departure_reply(
+        revision_id: str, command: DepartureReplyCreate, guest_id: GuestOwner
+    ) -> ProposalView:
+        return service.proposals.record_departure_reply(revision_id, command, guest_id=guest_id)
+
+    @router.post(
+        "/proposals/{revision_id}/withdrawal-evidence", response_model=ProposalView, status_code=201
+    )
+    def record_withdrawal_evidence(
+        revision_id: str, command: WithdrawalEvidenceCreate, guest_id: GuestOwner
+    ) -> ProposalView:
+        return service.proposals.record_withdrawal_evidence(revision_id, command, guest_id=guest_id)
+
+    @router.post(
+        "/proposals/{revision_id}/hotel-replies", response_model=ProposalView, status_code=201
+    )
+    def record_hotel_reply(
+        revision_id: str, command: HotelReplyCreate, guest_id: GuestOwner
+    ) -> ProposalView:
+        return service.proposals.record_room_reply(revision_id, command, guest_id=guest_id)
+
+    @router.post(
+        "/proposals/{revision_id}/guest-replies", response_model=ProposalView, status_code=201
+    )
+    def record_guest_reply(
+        revision_id: str, command: GuestReplyCreate, guest_id: GuestOwner
+    ) -> ProposalView:
+        return service.proposals.record_room_reply(revision_id, command, guest_id=guest_id)
+
+    @router.post(
+        "/proposals/{revision_id}/relocation", response_model=RelocationView, status_code=201
+    )
+    def transfer_for_relocation(
+        revision_id: str,
+        command: VersionCommand,
+        key: IdempotencyKey,
+        response: Response,
+        guest_id: GuestOwner,
+    ) -> RelocationView:
+        handoff, response.status_code = service.proposals.transfer_for_relocation(
+            revision_id, command, key, guest_id=guest_id
+        )
+        return handoff
 
     @router.post("/cases/{case_id}/active-proposal", response_model=ProposalView)
     def activate_proposal(

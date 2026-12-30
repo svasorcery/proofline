@@ -16,6 +16,7 @@ from proofline.domain.case_evidence import (
     reviewed_withdrawal_proof_missing,
     reviewed_withdrawal_snapshot,
 )
+from proofline.domain.hotel_reply import RoomOffer
 from proofline.domain.inputs import (
     AnalysisInput,
     canonical_json,
@@ -74,6 +75,8 @@ def proposal_or_404(
 
 
 def require_version(case: Case, expected: int) -> None:
+    if case.closed_at is not None:
+        raise ApplicationError("CASE_CLOSED", "The case is closed.")
     if case.version != expected:
         raise ApplicationError(
             "CASE_VERSION_CONFLICT",
@@ -191,7 +194,9 @@ def record_validation(
     snapshot = AnalysisInput.model_validate_json(canonical_json(proposal.snapshot))
     output = AssemblyOutput.model_validate(proposal.body)
     context = snapshot.to_validation_context()
-    result = validate_assembly(output, context)
+    # Continuations carry an operator-reviewed offer outside the model's wire payload.
+    offer = RoomOffer.model_validate(proposal.room_offer) if proposal.room_offer else None
+    result = validate_assembly(output, context, room_offer=offer)
     binding = (settings.groq_test_acceptance_replies or {}).get(snapshot.case_id)
     if binding is not None:
         result = check_reply_events(output, snapshot, result, binding)

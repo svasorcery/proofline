@@ -100,6 +100,59 @@ def test_async_run_is_admitted_before_generation_and_survives_navigation(setup: 
     assert candidate.stale and not candidate.active and candidate.decision is None
 
 
+def test_auto_prepare_only_fresh_matching_cases_once_without_live_or_approval(setup: tuple) -> None:
+    database, settings, catalog = setup
+    api = create_app(
+        settings.model_copy(update={"auto_prepare_replay": True}),
+        database=database,
+        provider=catalog,
+    )
+    service = api.state.service
+    service.cases.update("V02", CasePatch(expected_case_version=1, user_text="edited"))
+    with TestClient(api):
+        pass  # Lifespan drains admitted tasks.
+    cases = {case.id: case for case in service.cases.list().items}
+    assert cases["V02"].status == "unanalysed"
+    assert cases["V04"].status == "blocked_for_approval"
+    assert cases["V04"].blocking_issue_count == 2
+    assert cases["V03"].status == "needs_operator_review"
+    assert "трасс" in cases["V03"].review_hint
+    with TestClient(create_app(api.state.service.settings, database=database, provider=catalog)):
+        pass
+    for cid in cases:
+        if cid == "V02":
+            assert service.runs.list(cid) == []
+            continue
+        (run,) = service.runs.list(cid)
+        assert run.mode == "replay" and run.status == "succeeded"
+        assert service.proposals.get(run.proposal_revision_id).decision is None
+
+
+def test_async_failure_stays_visible_and_startup_never_retries(setup: tuple) -> None:
+    database, settings, catalog = setup
+
+    class FailedReplay(BlockingReplay):
+        def generate(self, prepared: PreparedReplay) -> GenerationResult:
+            self.calls += 1
+            raise TimeoutError
+
+    provider = FailedReplay(catalog)
+    service = WorkflowService(database, settings, provider)
+    command = RunCreate(mode="replay", replay_id="v3-full-V03", expected_case_version=1)
+    try:
+        run, status = service.runs.create("V03", command, "async-failure", background=True)
+        assert status == 202
+    finally:
+        service.runs.shutdown()
+    failed = service.runs.get(run.id)
+    assert failed.status == "failed" and failed.error["code"] == "MODEL_TIMEOUT"
+    assert failed.proposal_revision_id is None
+    assert service.cases.get("V03").latest_run_status == "failed"
+    assert service.runs.prepare_initial(("V03",))
+    repeated, status = service.runs.create("V03", command, "async-failure", background=True)
+    assert repeated.id == run.id and status == 200 and provider.calls == 1
+
+
 def test_same_key_while_running_does_not_generate_twice(setup: tuple) -> None:
     database, settings, catalog = setup
     provider = BlockingReplay(catalog)

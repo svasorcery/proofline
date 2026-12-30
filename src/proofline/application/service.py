@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from proofline.application.cases import CaseService
 from proofline.application.proposals import ProposalService
+from proofline.application.relocations import RelocationService
 from proofline.application.runs import RunService
 from proofline.application.views import Capabilities
 from proofline.config import Settings
@@ -39,6 +40,7 @@ class WorkflowService:
             live_provider = create_live_provider(settings)
         self.runs = RunService(database, settings, provider, self.owner_instance_id, live_provider)
         self.proposals = ProposalService(database, settings)
+        self.relocations = RelocationService(database, settings, self.proposals)
 
     def is_ready(self) -> bool:
         if not schema_is_current(self.database.engine):

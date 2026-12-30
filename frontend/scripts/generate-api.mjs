@@ -29,6 +29,7 @@ const names = [
   'CaseSummary',
   'DecisionCreate',
   'DecisionView',
+  'DepartureReplyCreate',
   'EventTime',
   'EventType',
   'Evidence',
@@ -37,12 +38,17 @@ const names = [
   'FactValue',
   'FollowUp',
   'FollowUpAction',
+  'GuestReplyCreate',
+  'HotelReplyCreate',
   'IssueView',
   'JsonValue',
   'Money',
   'ProposalView',
   'Readiness',
+  'RelocationStepView',
+  'RelocationView',
   'ReplayOption',
+  'ReturnRelocation',
   'RequirementKey',
   'RevisionCreate',
   'RunCreate',
@@ -60,6 +66,7 @@ const names = [
   'TimelineEvent',
   'ValidationView',
   'VersionCommand',
+  'WithdrawalEvidenceCreate',
 ];
 const aliases = names
   .map((name) => `export type ${name} = components['schemas']['${name}'];`)

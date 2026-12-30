@@ -104,6 +104,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cases/{case_id}/relocation/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Advance Relocation */
+        post: operations["advance_relocation_api_v1_cases__case_id__relocation_steps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cases/{case_id}/replay-options": {
         parameters: {
             query?: never;
@@ -275,6 +292,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/proposals/{revision_id}/departure-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Departure Reply */
+        post: operations["record_departure_reply_api_v1_proposals__revision_id__departure_replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{revision_id}/guest-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Guest Reply */
+        post: operations["record_guest_reply_api_v1_proposals__revision_id__guest_replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{revision_id}/hotel-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Hotel Reply */
+        post: operations["record_hotel_reply_api_v1_proposals__revision_id__hotel_replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{revision_id}/relocation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transfer For Relocation */
+        post: operations["transfer_for_relocation_api_v1_proposals__revision_id__relocation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/proposals/{revision_id}/revisions": {
         parameters: {
             query?: never;
@@ -303,6 +388,23 @@ export interface paths {
         put?: never;
         /** Validate Proposal */
         post: operations["validate_proposal_api_v1_proposals__revision_id__validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{revision_id}/withdrawal-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Withdrawal Evidence */
+        post: operations["record_withdrawal_evidence_api_v1_proposals__revision_id__withdrawal_evidence_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -369,6 +471,19 @@ export interface components {
             /** User Text */
             user_text: string;
         };
+        /** ArrangeRelocation */
+        ArrangeRelocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "arrange";
+            /** Conditions Verified */
+            conditions_verified: boolean;
+            destination: components["schemas"]["Title"];
+            /** Expected Case Version */
+            expected_case_version: number;
+        };
         /** AssemblyOutput */
         AssemblyOutput: {
             /** Case Id */
@@ -379,6 +494,23 @@ export interface components {
             readiness: components["schemas"]["Readiness"];
             /** Timeline */
             timeline: components["schemas"]["TimelineEvent"][];
+        };
+        /** CancellationReview */
+        CancellationReview: {
+            /** Booking Id */
+            booking_id: string;
+            /** Cancelled At */
+            cancelled_at: string;
+            notice: components["schemas"]["Evidence"];
+            /** Notified At */
+            notified_at: string;
+            operation: components["schemas"]["Evidence"];
+            /** Position */
+            position: number;
+            receipt: components["schemas"]["Evidence"];
+            /** Received At */
+            received_at: string;
+            value: components["schemas"]["OrderValue"];
         };
         /** Capabilities */
         Capabilities: {
@@ -439,6 +571,13 @@ export interface components {
         CaseDetail: {
             /** Analysis Running */
             analysis_running: boolean;
+            /**
+             * Blocking Issue Count
+             * @default 0
+             */
+            blocking_issue_count: number;
+            /** Closed At */
+            closed_at?: string | null;
             /** Content Revision */
             content_revision: number;
             /** Context */
@@ -452,11 +591,20 @@ export interface components {
             created_at: string;
             /** Current Proposal Revision Id */
             current_proposal_revision_id: string | null;
+            /** Hotel Next Step */
+            hotel_next_step?: components["schemas"]["HotelNextStep"] | ("request_quiet_room" | "clarify_after_decline" | "close_without_relocation") | null;
             /** Id */
             id: string;
+            /** Latest Run Status */
+            latest_run_status?: ("running" | "succeeded" | "failed") | null;
             money: components["schemas"]["Money"] | null;
+            relocation?: components["schemas"]["RelocationView"] | null;
+            /** Relocation History */
+            relocation_history?: components["schemas"]["RelocationStepView"][];
             /** Requested Fact Keys */
             requested_fact_keys: components["schemas"]["FactKey"][];
+            /** Review Hint */
+            review_hint?: string | null;
             /** Sources */
             sources: components["schemas"]["SourceView"][];
             status: components["schemas"]["CaseStatus"];
@@ -497,11 +645,18 @@ export interface components {
             user_text?: components["schemas"]["Nonblank"] | null;
         };
         /** @enum {string} */
-        CaseStatus: "unanalysed" | "stale" | "needs_revalidation" | "approved" | "rejected" | "blocked_for_approval" | "needs_operator_review";
+        CaseStatus: "closed" | "unanalysed" | "stale" | "needs_revalidation" | "approved" | "rejected" | "blocked_for_approval" | "needs_operator_review";
         /** CaseSummary */
         CaseSummary: {
             /** Analysis Running */
             analysis_running: boolean;
+            /**
+             * Blocking Issue Count
+             * @default 0
+             */
+            blocking_issue_count: number;
+            /** Closed At */
+            closed_at?: string | null;
             /** Content Revision */
             content_revision: number;
             /**
@@ -511,8 +666,17 @@ export interface components {
             created_at: string;
             /** Current Proposal Revision Id */
             current_proposal_revision_id: string | null;
+            /** Hotel Next Step */
+            hotel_next_step?: components["schemas"]["HotelNextStep"] | ("request_quiet_room" | "clarify_after_decline" | "close_without_relocation") | null;
             /** Id */
             id: string;
+            /** Latest Run Status */
+            latest_run_status?: ("running" | "succeeded" | "failed") | null;
+            relocation?: components["schemas"]["RelocationView"] | null;
+            /** Relocation History */
+            relocation_history?: components["schemas"]["RelocationStepView"][];
+            /** Review Hint */
+            review_hint?: string | null;
             status: components["schemas"]["CaseStatus"];
             /** Title */
             title: string;
@@ -523,6 +687,41 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number;
+        };
+        /** ClaimRelocation */
+        ClaimRelocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "claim";
+            /** Expected Case Version */
+            expected_case_version: number;
+        };
+        /** CloseRelocation */
+        CloseRelocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "close";
+            /** Expected Case Version */
+            expected_case_version: number;
+        };
+        /** CloseWithoutRelocation */
+        CloseWithoutRelocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "close_without_relocation";
+            /** Expected Case Version */
+            expected_case_version: number;
+            handoff_id: components["schemas"]["Nonblank"];
+            note: components["schemas"]["Reason"];
+            /** Original Room Verified */
+            original_room_verified: boolean;
+            proposal_revision_id: components["schemas"]["Nonblank"];
         };
         /** DecisionCreate */
         DecisionCreate: {
@@ -566,6 +765,19 @@ export interface components {
             /** Validation Check Id */
             validation_check_id: string;
         };
+        /** DepartureReplyCreate */
+        DepartureReplyCreate: {
+            /**
+             * Assessment
+             * @enum {string}
+             */
+            assessment: "confirmed" | "unconfirmed" | "conditional" | "not_accepted";
+            /** Expected Case Version */
+            expected_case_version: number;
+            reason: components["schemas"]["Reason"];
+            source_id: components["schemas"]["Nonblank"];
+            source_version_id: components["schemas"]["Nonblank"];
+        };
         /** EventTime */
         EventTime: {
             role: components["schemas"]["TimeRole"];
@@ -603,6 +815,28 @@ export interface components {
         };
         /** @enum {string} */
         FollowUpAction: "none" | "ask_user" | "read_source" | "query_provider" | "query_payment";
+        /** FormSubmissionView */
+        FormSubmissionView: {
+            event: components["schemas"]["TimelineEvent"];
+            /** Index */
+            index: number;
+            /** Received At */
+            received_at: string;
+        };
+        /** GuestReplyCreate */
+        GuestReplyCreate: {
+            /**
+             * Consent
+             * @enum {string}
+             */
+            consent: "street_if_quiet" | "stay_original";
+            /** Expected Case Version */
+            expected_case_version: number;
+            fragment: components["schemas"]["Nonblank"];
+            reason: components["schemas"]["Reason"];
+            source_id: components["schemas"]["Nonblank"];
+            source_version_id: components["schemas"]["Nonblank"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -612,6 +846,60 @@ export interface components {
         HealthView: {
             /** Status */
             status: string;
+        };
+        /** @enum {string} */
+        HotelNextStep: "find_alternative" | "consult_guest";
+        /**
+         * HotelRefusal
+         * @description The hotel cannot meet both requirements. The guest has not withdrawn consent.
+         */
+        HotelRefusal: {
+            next_step: components["schemas"]["HotelNextStep"];
+            /** Source Id */
+            source_id: string;
+        };
+        /** HotelReplyCreate */
+        HotelReplyCreate: {
+            /** Confirmed */
+            confirmed: components["schemas"]["RoomCondition"][];
+            /** Expected Case Version */
+            expected_case_version: number;
+            fragment: components["schemas"]["Nonblank"];
+            next_step?: components["schemas"]["HotelNextStep"] | null;
+            /**
+             * Outcome
+             * @default conditions
+             * @enum {string}
+             */
+            outcome: "conditions" | "unavailable";
+            reason: components["schemas"]["Reason"];
+            /** Room Number */
+            room_number?: string | null;
+            /**
+             * Same Offer
+             * @default false
+             */
+            same_offer: boolean;
+            source_id: components["schemas"]["Nonblank"];
+            source_version_id: components["schemas"]["Nonblank"];
+        };
+        /**
+         * HotelReview
+         * @description Evidence for review, separate from an operator-verified RoomOffer.
+         */
+        HotelReview: {
+            guest: components["schemas"]["Evidence"];
+            /** Hotel */
+            hotel: components["schemas"]["Evidence"][];
+            /** Requirements */
+            requirements: components["schemas"]["RoomCondition"][];
+            /** Summary */
+            summary: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "conditional" | "not_accepted";
         };
         /** IssueView */
         IssueView: {
@@ -637,6 +925,8 @@ export interface components {
             scale: number;
         };
         Nonblank: string;
+        /** @enum {string} */
+        OrderValue: "before_supplier_cancel" | "after_supplier_cancel" | "unconfirmed";
         /** ProposalView */
         ProposalView: {
             /** Active */
@@ -648,10 +938,13 @@ export interface components {
             body: components["schemas"]["AssemblyOutput"];
             /** Body Sha256 */
             body_sha256: string;
+            cancellation_review?: components["schemas"]["CancellationReview"] | null;
             /** Case Id */
             case_id: string;
             /** Case Version */
             case_version: number;
+            /** Confirmed Room Conditions */
+            confirmed_room_conditions?: components["schemas"]["RoomCondition"][];
             /** Content Revision */
             content_revision: number;
             /**
@@ -662,6 +955,15 @@ export interface components {
             decision: components["schemas"]["DecisionView"] | null;
             /** Decision Current */
             decision_current: boolean;
+            /** Departure Reply Source Ids */
+            departure_reply_source_ids?: string[];
+            form_submission?: components["schemas"]["FormSubmissionView"] | null;
+            /** Guest Reply Source Ids */
+            guest_reply_source_ids?: string[];
+            hotel_refusal?: components["schemas"]["HotelRefusal"] | null;
+            /** Hotel Reply Source Ids */
+            hotel_reply_source_ids?: string[];
+            hotel_review?: components["schemas"]["HotelReview"] | null;
             /** Id */
             id: string;
             /** Input Digest */
@@ -676,6 +978,18 @@ export interface components {
             parent_revision_id: string | null;
             /** Reason */
             reason: string | null;
+            release_review?: components["schemas"]["ReleaseReview"] | null;
+            /** Return Source Ids */
+            return_source_ids?: string[];
+            /**
+             * Room Consent Valid
+             * @default false
+             */
+            room_consent_valid: boolean;
+            /** Room Decline Source Id */
+            room_decline_source_id?: string | null;
+            /** Room Number */
+            room_number?: string | null;
             snapshot: components["schemas"]["AnalysisInput"];
             /** Source Bindings */
             source_bindings: {
@@ -684,14 +998,102 @@ export interface components {
             /** Stale */
             stale: boolean;
             status: components["schemas"]["CaseStatus"];
+            /** Stay Source Id */
+            stay_source_id?: string | null;
+            /** Street Consent Source Id */
+            street_consent_source_id?: string | null;
             /** Validation Current */
             validation_current: boolean;
             /** Validations */
             validations: components["schemas"]["ValidationView"][];
+            withdrawal_order?: components["schemas"]["WithdrawalOrder"] | null;
+            /** Withdrawal Original Id */
+            withdrawal_original_id?: string | null;
+            /** Withdrawal Receipt Id */
+            withdrawal_receipt_id?: string | null;
+            /** Withdrawal Source Ids */
+            withdrawal_source_ids?: string[];
         };
         /** @enum {string} */
         Readiness: "ready_for_rules" | "request_evidence" | "human_review";
         Reason: components["schemas"]["Nonblank"];
+        /** RecordRelocation */
+        RecordRelocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "record";
+            /** Expected Case Version */
+            expected_case_version: number;
+            note: components["schemas"]["Reason"];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "completed" | "needs_attention";
+        };
+        /**
+         * ReleaseReview
+         * @description An unambiguous active hold for manual verification, not an actual release.
+         */
+        ReleaseReview: {
+            bank: components["schemas"]["Evidence"] | null;
+            ledger: components["schemas"]["Evidence"];
+            /** Scheduled At */
+            scheduled_at: string;
+            /** Status */
+            status: string;
+        };
+        /** RelocationStepView */
+        RelocationStepView: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "claim" | "arrange" | "record" | "close" | "return" | "close_without_relocation";
+            /** Actor */
+            actor: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Destination */
+            destination: string | null;
+            /** Handoff Id */
+            handoff_id: string;
+            /** Id */
+            id: string;
+            /** Note */
+            note: string | null;
+            /** Outcome */
+            outcome: ("completed" | "needs_attention") | null;
+            /** Reference */
+            reference: string | null;
+            /** Result Case Version */
+            result_case_version: number;
+        };
+        /** RelocationView */
+        RelocationView: {
+            /** Actor */
+            actor: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Proposal Revision Id */
+            proposal_revision_id: string;
+            /** Result Case Version */
+            result_case_version: number;
+            /** Return Revision Id */
+            return_revision_id?: string | null;
+        };
         /** ReplayOption */
         ReplayOption: {
             /** Case Id */
@@ -713,6 +1115,23 @@ export interface components {
         };
         /** @enum {string} */
         RequirementKey: "original_customer_message" | "delivery_receipt" | "quiet_room" | "courtyard_windows" | "original_acceptance_reply" | "bank_settlement_document";
+        /** ReturnRelocation */
+        ReturnRelocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "return";
+            /** Expected Case Version */
+            expected_case_version: number;
+            fragment: components["schemas"]["Nonblank"];
+            /** Guest Declined */
+            guest_declined: boolean;
+            handoff_id: components["schemas"]["Nonblank"];
+            note: components["schemas"]["Reason"];
+            source_id: components["schemas"]["Nonblank"];
+            source_version_id: components["schemas"]["Nonblank"];
+        };
         /** RevisionCreate */
         RevisionCreate: {
             body: components["schemas"]["AssemblyOutput"];
@@ -720,6 +1139,8 @@ export interface components {
             expected_case_version: number;
             reason: components["schemas"]["Reason"];
         };
+        /** @enum {string} */
+        RoomCondition: "quiet_room" | "courtyard_windows";
         /** RunCreate */
         RunCreate: {
             /** Expected Case Version */
@@ -962,6 +1383,31 @@ export interface components {
             /** Expected Case Version */
             expected_case_version: number;
         };
+        /** WithdrawalDocument */
+        WithdrawalDocument: {
+            source_id: components["schemas"]["Nonblank"];
+            source_version_id: components["schemas"]["Nonblank"];
+        };
+        /** WithdrawalEvidenceCreate */
+        WithdrawalEvidenceCreate: {
+            /** Expected Case Version */
+            expected_case_version: number;
+            original?: components["schemas"]["WithdrawalDocument"] | null;
+            reason: components["schemas"]["Reason"];
+            receipt?: components["schemas"]["WithdrawalDocument"] | null;
+            /** Verified */
+            verified: boolean;
+        };
+        /** WithdrawalOrder */
+        WithdrawalOrder: {
+            /** Cancelled Utc */
+            cancelled_utc: string;
+            /** Difference */
+            difference: string;
+            /** Received Utc */
+            received_utc: string;
+            value: components["schemas"]["OrderValue"];
+        };
     };
     responses: never;
     parameters: never;
@@ -995,6 +1441,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: components["schemas"]["CaseStatus"] | null;
+                relocation_only?: boolean;
                 limit?: number;
                 offset?: number;
             };
@@ -1207,6 +1654,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advance_relocation_api_v1_cases__case_id__relocation_steps_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimRelocation"] | components["schemas"]["ArrangeRelocation"] | components["schemas"]["RecordRelocation"] | components["schemas"]["CloseRelocation"] | components["schemas"]["ReturnRelocation"] | components["schemas"]["CloseWithoutRelocation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelocationStepView"];
                 };
             };
             /** @description Validation Error */
@@ -1584,6 +2068,148 @@ export interface operations {
             };
         };
     };
+    record_departure_reply_api_v1_proposals__revision_id__departure_replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartureReplyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_guest_reply_api_v1_proposals__revision_id__guest_replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestReplyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_hotel_reply_api_v1_proposals__revision_id__hotel_replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotelReplyCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_for_relocation_api_v1_proposals__revision_id__relocation_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelocationView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     revise_proposal_api_v1_proposals__revision_id__revisions_post: {
         parameters: {
             query?: never;
@@ -1636,6 +2262,41 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_withdrawal_evidence_api_v1_proposals__revision_id__withdrawal_evidence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawalEvidenceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1718,6 +2379,7 @@ export type CaseStatus = components['schemas']['CaseStatus'];
 export type CaseSummary = components['schemas']['CaseSummary'];
 export type DecisionCreate = components['schemas']['DecisionCreate'];
 export type DecisionView = components['schemas']['DecisionView'];
+export type DepartureReplyCreate = components['schemas']['DepartureReplyCreate'];
 export type EventTime = components['schemas']['EventTime'];
 export type EventType = components['schemas']['EventType'];
 export type Evidence = components['schemas']['Evidence'];
@@ -1726,12 +2388,17 @@ export type FactKey = components['schemas']['FactKey'];
 export type FactValue = components['schemas']['FactValue'];
 export type FollowUp = components['schemas']['FollowUp'];
 export type FollowUpAction = components['schemas']['FollowUpAction'];
+export type GuestReplyCreate = components['schemas']['GuestReplyCreate'];
+export type HotelReplyCreate = components['schemas']['HotelReplyCreate'];
 export type IssueView = components['schemas']['IssueView'];
 export type JsonValue = components['schemas']['JsonValue'];
 export type Money = components['schemas']['Money'];
 export type ProposalView = components['schemas']['ProposalView'];
 export type Readiness = components['schemas']['Readiness'];
+export type RelocationStepView = components['schemas']['RelocationStepView'];
+export type RelocationView = components['schemas']['RelocationView'];
 export type ReplayOption = components['schemas']['ReplayOption'];
+export type ReturnRelocation = components['schemas']['ReturnRelocation'];
 export type RequirementKey = components['schemas']['RequirementKey'];
 export type RevisionCreate = components['schemas']['RevisionCreate'];
 export type RunCreate = components['schemas']['RunCreate'];
@@ -1749,4 +2416,5 @@ export type TimeRole = components['schemas']['TimeRole'];
 export type TimelineEvent = components['schemas']['TimelineEvent'];
 export type ValidationView = components['schemas']['ValidationView'];
 export type VersionCommand = components['schemas']['VersionCommand'];
+export type WithdrawalEvidenceCreate = components['schemas']['WithdrawalEvidenceCreate'];
 export type Capabilities = components['schemas']['Capabilities'];

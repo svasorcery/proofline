@@ -3,13 +3,25 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-from proofline.domain.assembly import AssemblyOutput, EventType, FactKey, RequirementKey
+from proofline.domain.assembly import (
+    AssemblyOutput,
+    EventType,
+    FactKey,
+    RequirementKey,
+    TimelineEvent,
+)
+from proofline.domain.hotel_reply import HotelNextStep, HotelRefusal, RoomCondition
 from proofline.domain.inputs import AnalysisInput, Money
 from proofline.domain.sources import SourceKind
+from proofline.validation.authorization import ReleaseReview
+from proofline.validation.cancellation import CancellationReview
+from proofline.validation.hotel import HotelReview
+from proofline.validation.withdrawal_order import WithdrawalOrder
 
 type CaseStatus = Literal[
+    "closed",
     "unanalysed",
     "stale",
     "needs_revalidation",
@@ -66,6 +78,29 @@ class SourceVersionView(SourceVersionSummary):
     text: str
 
 
+class RelocationView(_View):
+    id: str
+    case_id: str
+    proposal_revision_id: str
+    return_revision_id: str | None = None
+    actor: str
+    result_case_version: int
+    created_at: datetime
+
+
+class RelocationStepView(_View):
+    id: str
+    handoff_id: str
+    action: Literal["claim", "arrange", "record", "close", "return", "close_without_relocation"]
+    actor: str
+    created_at: datetime
+    result_case_version: int
+    destination: str | None
+    reference: str | None
+    outcome: Literal["completed", "needs_attention"] | None
+    note: str | None
+
+
 class CaseSummary(_View):
     id: str
     title: str
@@ -74,6 +109,17 @@ class CaseSummary(_View):
     current_proposal_revision_id: str | None
     status: CaseStatus
     analysis_running: bool
+    latest_run_status: Literal["running", "succeeded", "failed"] | None = None
+    review_hint: str | None = None
+    blocking_issue_count: int = 0
+    hotel_next_step: (
+        HotelNextStep
+        | Literal["request_quiet_room", "clarify_after_decline", "close_without_relocation"]
+        | None
+    ) = None
+    relocation: RelocationView | None = None
+    relocation_history: list[RelocationStepView] = Field(default_factory=list)
+    closed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -151,6 +197,12 @@ class DecisionView(_View):
     created_at: datetime
 
 
+class FormSubmissionView(_View):
+    event: TimelineEvent
+    index: int
+    received_at: str
+
+
 class ProposalView(_View):
     id: str
     case_id: str
@@ -175,3 +227,22 @@ class ProposalView(_View):
     decision: DecisionView | None
     decision_current: bool
     case_version: int
+    form_submission: FormSubmissionView | None = None
+    withdrawal_order: WithdrawalOrder | None = None
+    hotel_review: HotelReview | None = None
+    release_review: ReleaseReview | None = None
+    cancellation_review: CancellationReview | None = None
+    hotel_reply_source_ids: list[str] = Field(default_factory=list)
+    departure_reply_source_ids: list[str] = Field(default_factory=list)
+    withdrawal_source_ids: list[str] = Field(default_factory=list)
+    withdrawal_original_id: str | None = None
+    withdrawal_receipt_id: str | None = None
+    guest_reply_source_ids: list[str] = Field(default_factory=list)
+    return_source_ids: list[str] = Field(default_factory=list)
+    room_decline_source_id: str | None = None
+    stay_source_id: str | None = None
+    street_consent_source_id: str | None = None
+    hotel_refusal: HotelRefusal | None = None
+    room_number: str | None = None
+    confirmed_room_conditions: list[RoomCondition] = Field(default_factory=list)
+    room_consent_valid: bool = False

@@ -102,6 +102,14 @@ def test_guests_get_independent_workspaces_and_cannot_access_each_others_objects
         assert first.get(source_url).status_code == 200
         assert second.get(source_url).status_code == 404
         assert second.get(case_url).status_code == 404
+        assert (
+            second.post(
+                f"{case_url}/relocation/steps",
+                json={"action": "claim", "expected_case_version": detail["version"]},
+                headers={"Idempotency-Key": "outside-workspace"},
+            ).status_code
+            == 404
+        )
         assert second.get(f"{case_url}/runs").status_code == 404
         assert second.get(f"{case_url}/proposals").status_code == 404
         assert second.get(f"{case_url}/replay-options").status_code == 404
@@ -166,6 +174,83 @@ def test_guests_get_independent_workspaces_and_cannot_access_each_others_objects
             "reason": "Checked in my workspace",
         }
         assert second.post(f"{proposal_url}/revisions", json=correction).status_code == 404
+        reply = {
+            "expected_case_version": proposal["case_version"],
+            "source_id": "mail",
+            "source_version_id": "version",
+            "fragment": "Quiet room",
+            "confirmed": ["quiet_room"],
+            "reason": "Checked",
+        }
+        assert second.post(f"{proposal_url}/hotel-replies", json=reply).status_code == 404
+        assert (
+            second.post(
+                f"{proposal_url}/departure-replies",
+                json={
+                    "expected_case_version": proposal["case_version"],
+                    "source_id": "mail",
+                    "source_version_id": "version",
+                    "assessment": "confirmed",
+                    "reason": "Checked",
+                },
+            ).status_code
+            == 404
+        )
+        assert (
+            second.post(
+                f"{proposal_url}/withdrawal-evidence",
+                json={
+                    "expected_case_version": proposal["case_version"],
+                    "original": {"source_id": "mail", "source_version_id": "version"},
+                    "reason": "Checked",
+                    "verified": True,
+                },
+            ).status_code
+            == 404
+        )
+        guest_answer = {k: v for k, v in reply.items() if k != "confirmed"}
+        guest_answer["consent"] = "street_if_quiet"
+        assert second.post(f"{proposal_url}/guest-replies", json=guest_answer).status_code == 404
+        assert (
+            second.post(
+                f"{API}/cases/{chosen['id']}/relocation/steps",
+                json={
+                    "action": "close_without_relocation",
+                    "handoff_id": "other",
+                    "proposal_revision_id": proposal["id"],
+                    "expected_case_version": proposal["case_version"],
+                    "original_room_verified": True,
+                    "note": "Stay",
+                },
+                headers={"Idempotency-Key": "foreign-stay"},
+            ).status_code
+            == 404
+        )
+        assert (
+            second.post(
+                f"{API}/cases/{chosen['id']}/relocation/steps",
+                json={
+                    "action": "return",
+                    "expected_case_version": proposal["case_version"],
+                    "handoff_id": "other",
+                    "source_id": "mail",
+                    "source_version_id": "version",
+                    "fragment": "Refused",
+                    "guest_declined": True,
+                    "note": "Return",
+                },
+                headers={"Idempotency-Key": "foreign-return"},
+            ).status_code
+            == 404
+        )
+        assert (
+            second.post(
+                f"{proposal_url}/relocation",
+                json={"expected_case_version": proposal["case_version"]},
+                headers={"Idempotency-Key": "foreign-transfer"},
+            ).status_code
+            == 404
+        )
         reject = {
             "expected_case_version": proposal["case_version"],
             "kind": "reject",

@@ -227,6 +227,7 @@ def test_citation_profile_persists_original_ids_and_canonical_card(
                 if variant == "wrong_event"
                 else ["support_form_send_missing", "required_timeline_event_missing"]
             )
+            assert proposal["form_submission"] is None
         else:
             assert proposal["status"] == "needs_operator_review"
             assert not proposal["blocking_issues"]

@@ -26,7 +26,7 @@ from proofline.application.views import CaseDetail, CasePage, CaseStatus, Source
 from proofline.config import Settings
 from proofline.domain.inputs import AnalysisInput, json_digest
 from proofline.persistence.database import Database
-from proofline.persistence.models import Case, Source, SourceVersion, new_id
+from proofline.persistence.models import Case, RelocationHandoff, Source, SourceVersion, new_id
 
 
 def _input_digest(case: Case) -> str:
@@ -68,6 +68,7 @@ class CaseService:
         offset: int = 0,
         *,
         guest_id: str | None = None,
+        relocation_only: bool = False,
     ) -> CasePage:
         if not 1 <= limit <= 100 or offset < 0:
             raise ApplicationError("INVALID_REQUEST", "Invalid pagination.", status_code=422)
@@ -77,12 +78,22 @@ class CaseService:
             )
             if status is not None:
                 query = query.where(query.selected_columns.display_status == status)
+            if relocation_only:
+                query = query.where(
+                    RelocationHandoff.id.is_not(None),
+                    RelocationHandoff.return_revision_id.is_(None),
+                )
+                if status != "closed":
+                    query = query.where(Case.closed_at.is_(None))
             total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
             rows = session.execute(
                 query.order_by(Case.updated_at.desc(), Case.id).limit(limit).offset(offset)
             )
             return CasePage(
-                items=[case_summary(case, state, running) for case, state, running in rows],
+                items=[
+                    case_summary(case, state, run_status, handoff, next_step, body, issues)
+                    for case, state, run_status, handoff, next_step, body, issues in rows
+                ],
                 total=total,
                 limit=limit,
                 offset=offset,

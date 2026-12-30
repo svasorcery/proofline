@@ -5,6 +5,7 @@ from typing import Annotated, Literal, Self
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from proofline.domain.assembly import AssemblyOutput, FactKey
+from proofline.domain.hotel_reply import HotelNextStep, RoomCondition
 from proofline.domain.inputs import Money, validate_storage_json
 from proofline.domain.sources import SourceKind
 
@@ -116,8 +117,118 @@ class RevisionCreate(VersionCommand):
     reason: Reason
 
 
+class WithdrawalDocument(_Command):
+    source_id: Nonblank
+    source_version_id: Nonblank
+
+
+class WithdrawalEvidenceCreate(VersionCommand):
+    original: WithdrawalDocument | None = None
+    receipt: WithdrawalDocument | None = None
+    verified: bool
+    reason: Reason
+
+    @model_validator(mode="after")
+    def verified_selection(self) -> Self:
+        if not self.verified or not (self.original or self.receipt):
+            raise ValueError("Check at least one document before continuing")
+        return self
+
+
+class DepartureReplyCreate(VersionCommand):
+    source_id: Nonblank
+    source_version_id: Nonblank
+    assessment: Literal["confirmed", "unconfirmed", "conditional", "not_accepted"]
+    reason: Reason
+
+
+class RoomReplyCreate(VersionCommand):
+    source_id: Nonblank
+    source_version_id: Nonblank
+    fragment: Nonblank
+    reason: Reason
+
+
+class GuestReplyCreate(RoomReplyCreate):
+    consent: Literal["street_if_quiet", "stay_original"]
+
+
+class HotelReplyCreate(RoomReplyCreate):
+    room_number: str | None = Field(default=None, pattern=r"^[0-9]{1,10}$")
+    same_offer: bool = False
+    outcome: Literal["conditions", "unavailable"] = "conditions"
+    next_step: HotelNextStep | None = None
+    confirmed: list[RoomCondition] = Field(max_length=2)
+
+    @model_validator(mode="after")
+    def check_outcome(self) -> Self:
+        if self.outcome == "unavailable":
+            if (
+                self.confirmed
+                or self.same_offer
+                or self.room_number is not None
+                or not self.next_step
+            ):
+                raise ValueError("Unavailability requires a next step and no room or confirmations")
+            return self
+        if not self.confirmed or self.next_step is not None:
+            raise ValueError("Select the confirmed conditions without a refusal action")
+        if len(set(self.confirmed)) != len(self.confirmed):
+            raise ValueError("Select each confirmation only once")
+        return self
+
+
 class ActivateProposal(VersionCommand):
     proposal_revision_id: Nonblank
+
+
+class ClaimRelocation(VersionCommand):
+    action: Literal["claim"]
+
+
+class ReturnRelocation(VersionCommand):
+    action: Literal["return"]
+    handoff_id: Nonblank
+    source_id: Nonblank
+    source_version_id: Nonblank
+    fragment: Nonblank
+    guest_declined: bool
+    note: Reason
+
+
+class ArrangeRelocation(VersionCommand):
+    action: Literal["arrange"]
+    destination: Title
+    conditions_verified: bool
+
+
+class RecordRelocation(VersionCommand):
+    action: Literal["record"]
+    outcome: Literal["completed", "needs_attention"]
+    note: Reason
+
+
+class CloseRelocation(VersionCommand):
+    action: Literal["close"]
+
+
+class CloseWithoutRelocation(VersionCommand):
+    action: Literal["close_without_relocation"]
+    handoff_id: Nonblank
+    proposal_revision_id: Nonblank
+    original_room_verified: bool
+    note: Reason
+
+
+type RelocationCommand = Annotated[
+    ClaimRelocation
+    | ArrangeRelocation
+    | RecordRelocation
+    | CloseRelocation
+    | ReturnRelocation
+    | CloseWithoutRelocation,
+    Field(discriminator="action"),
+]
 
 
 class DecisionCreate(VersionCommand):

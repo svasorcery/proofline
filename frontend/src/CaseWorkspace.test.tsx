@@ -22,6 +22,7 @@ const data: CaseDetail = {
   content_revision: 1,
   status: 'unanalysed',
   analysis_running: false,
+  blocking_issue_count: 0,
   current_proposal_revision_id: null,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
@@ -111,6 +112,7 @@ describe('CaseWorkspace', () => {
         blocking_issues: [],
         decision: null,
         decision_current: false,
+        room_consent_valid: false,
         case_version: 2,
       };
       const child: ProposalView = {
