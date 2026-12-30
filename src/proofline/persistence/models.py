@@ -19,7 +19,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 def new_id() -> str:
@@ -80,6 +80,7 @@ class Case(Base):
     content_revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     current_proposal_revision_id: Mapped[str | None] = mapped_column(Text)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=utc_now
@@ -209,6 +210,8 @@ class ProposalRevision(Base):
     snapshot: Mapped[dict[str, JsonValue]] = mapped_column(JSONB)
     source_bindings: Mapped[dict[str, JsonValue]] = mapped_column(JSONB)
     body: Mapped[dict[str, JsonValue]] = mapped_column(JSONB)
+    room_offer: Mapped[dict[str, JsonValue] | None] = mapped_column(JSONB(none_as_null=True))
+    withdrawal_proof: Mapped[dict[str, JsonValue] | None] = mapped_column(JSONB(none_as_null=True))
     body_sha256: Mapped[str] = mapped_column(Text)
     reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -271,3 +274,88 @@ class ReviewDecision(Base):
     source_bindings_digest: Mapped[str] = mapped_column(Text)
     result_case_version: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RelocationHandoff(Base):
+    __tablename__ = "relocation_handoffs"
+    __table_args__ = (
+        Index(
+            "uq_relocation_active",
+            "case_id",
+            unique=True,
+            postgresql_where=text("return_revision_id IS NULL"),
+        ),
+        UniqueConstraint("case_id", "idempotency_key", name="uq_relocation_key"),
+        ForeignKeyConstraint(
+            ["return_revision_id", "case_id"],
+            ["proposal_revisions.id", "proposal_revisions.case_id"],
+            name="fk_relocation_return",
+        ),
+        ForeignKeyConstraint(
+            ["proposal_revision_id", "case_id"],
+            ["proposal_revisions.id", "proposal_revisions.case_id"],
+            name="fk_relocation_proposal",
+        ),
+        # A revision can have only one final decision.
+        ForeignKeyConstraint(
+            ["proposal_revision_id"],
+            ["review_decisions.proposal_revision_id"],
+            name="fk_relocation_review",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    case_id: Mapped[str] = mapped_column(Text)
+    proposal_revision_id: Mapped[str] = mapped_column(Text)
+    return_revision_id: Mapped[str | None] = mapped_column(Text)
+    actor: Mapped[str] = mapped_column(Text)
+    idempotency_key: Mapped[str] = mapped_column(Text)
+    request_hash: Mapped[str] = mapped_column(Text)
+    result_case_version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    history: Mapped[list["RelocationStep"]] = relationship(
+        order_by="RelocationStep.result_case_version", lazy="selectin", viewonly=True
+    )
+
+
+class RelocationStep(Base):
+    __tablename__ = "relocation_steps"
+    __table_args__ = (
+        UniqueConstraint("handoff_id", "idempotency_key", name="uq_step_key"),
+        UniqueConstraint("handoff_id", "result_case_version", name="uq_step_order"),
+        UniqueConstraint("reference", name="uq_step_reference"),
+        CheckConstraint(
+            "action IN ('claim','arrange','record','close','return','close_without_relocation')",
+            name="ck_step_action",
+        ),
+        CheckConstraint(
+            "action <> 'close_without_relocation' OR "
+            "(note IS NOT NULL AND destination IS NULL AND reference IS NULL AND outcome IS NULL)",
+            name="ck_step_stay",
+        ),
+        CheckConstraint("action <> 'return' OR note IS NOT NULL", name="ck_step_return_note"),
+        CheckConstraint(
+            "(action = 'arrange') = (destination IS NOT NULL AND reference IS NOT NULL)",
+            name="ck_step_booking",
+        ),
+        CheckConstraint(
+            "(action = 'record') = (outcome IS NOT NULL AND note IS NOT NULL) "
+            "AND (outcome IS NULL OR outcome IN ('completed','needs_attention'))",
+            name="ck_step_result",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    handoff_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("relocation_handoffs.id", name="fk_step_handoff")
+    )
+    action: Mapped[str] = mapped_column(Text)
+    actor: Mapped[str] = mapped_column(Text)
+    destination: Mapped[str | None] = mapped_column(Text)
+    reference: Mapped[str | None] = mapped_column(Text)
+    outcome: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    idempotency_key: Mapped[str] = mapped_column(Text)
+    request_hash: Mapped[str] = mapped_column(Text)
+    result_case_version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
