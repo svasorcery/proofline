@@ -53,6 +53,7 @@ const labels: Record<string, string> = {
   bank_settlement_document: 'Банковский документ о зачислении',
   document: 'Документ',
   provider_log: 'Журнал поставщика',
+  guest_message: 'Ответ гостя',
   payment_ledger: 'Платёжный журнал',
   synthetic: 'Учебные данные',
   replay: 'Записанный ответ',

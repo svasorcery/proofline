@@ -15,6 +15,8 @@ import { CaseInput } from './CaseInput';
 import { DecisionForm } from './DecisionForm';
 import { ProposalEditor } from './ProposalEditor';
 import { ProposalRead } from './ProposalRead';
+import { RefundDialog, RefundReader } from './RefundComparison';
+import { refundPair } from './refundEvidence';
 import { SourceReader } from './SourceReader';
 import type { ReaderDocument } from './SourceReader';
 import { formatMoney, label } from './labels';
@@ -71,6 +73,7 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
   const readerRequest = useRef<AbortController | null>(null);
   const [doc, setDoc] = useState<ReaderDocument | null>(null);
   const [panel, setPanel] = useState('analysis');
+  const [comparisonId, setComparisonId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const base = `/cases/${encodeURIComponent(caseId)}`;
 
@@ -237,6 +240,15 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
     visited.add(origin.id);
     origin = proposals.find((p) => p.id === origin?.parent_revision_id);
   }
+  const comparison = proposal && !editor ? refundPair(proposal) : null;
+  const visibleDoc = doc;
+  const pairedId = (id: string) =>
+    comparison?.ledger.source_id === id || comparison?.statement.source_id === id;
+  const showPair =
+    comparison &&
+    (!visibleDoc || (visibleDoc.origin === 'snapshot' && pairedId(visibleDoc.source_id)));
+  const activeSpan =
+    visibleDoc?.origin === 'snapshot' && !visibleDoc.reviewNote ? visibleDoc.focus : undefined;
   const originRun = runs.find((r) => r.id === origin?.analysis_run_id);
 
   return (
@@ -485,6 +497,15 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
                 />
               ) : (
                 <>
+                  {comparison && (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => setComparisonId(proposal.id)}
+                    >
+                      Сверить документы
+                    </button>
+                  )}
                   <ProposalRead
                     proposal={proposal}
                     originRun={originRun}
@@ -546,8 +567,35 @@ export function CaseWorkspace({ caseId }: { caseId: string }) {
             </div>
           )}
         </article>
-        <SourceReader document={doc} />
+        {showPair && comparison && proposal ? (
+          <RefundReader
+            key={proposal.id}
+            pair={comparison}
+            focus={activeSpan}
+            onExpand={() => setComparisonId(proposal.id)}
+          />
+        ) : (
+          <SourceReader
+            document={visibleDoc}
+            onCompare={
+              comparison
+                ? () => {
+                    readerRequest.current?.abort();
+                    setDoc(null);
+                  }
+                : undefined
+            }
+          />
+        )}
       </div>
+      {comparison && comparisonId === proposal?.id && (
+        <RefundDialog
+          key={comparisonId}
+          pair={comparison}
+          focus={activeSpan}
+          onDismiss={() => setComparisonId(null)}
+        />
+      )}
       <details className="run-history">
         <summary>
           История запусков <span className="count">{runs.length}</span>

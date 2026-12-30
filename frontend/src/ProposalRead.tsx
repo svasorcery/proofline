@@ -14,12 +14,19 @@ export function ProposalRead({
   onEvidence: OpenEvidence;
   originRun?: RunView;
 }) {
+  const refundConflict = p.blocking_issues.find((i) => i.code === 'refund_fact_event_conflict');
   const [copyStatus, setCopyStatus] = useState('');
   return (
     <>
       <div className="section-heading">
         <div>
-          <p className="eyebrow">{p.origin === 'operator' ? 'Правка оператора' : 'Ответ модели'}</p>
+          <p className="eyebrow">
+            {p.origin === 'operator'
+              ? 'Правка оператора'
+              : originRun?.generation_profile.authored_test
+                ? 'Учебный пример'
+                : 'Ответ модели'}
+          </p>
           <h2>Разбор обращения</h2>
         </div>
         <Status status={p.status} />
@@ -61,8 +68,29 @@ export function ProposalRead({
           <div className="fact-row" key={i}>
             <div className="fact-heading">
               <span>{label(fact.key)}</span>
-              <strong className={`fact-value value-${fact.value}`}>{label(fact.value)}</strong>
+              {refundConflict && fact.key === 'payment_outcome' ? (
+                <strong className="fact-value value-unconfirmed">Нужна проверка</strong>
+              ) : (
+                <strong className={`fact-value value-${fact.value}`}>{label(fact.value)}</strong>
+              )}
             </div>
+            {refundConflict && fact.key === 'payment_outcome' && (
+              <p className="notice error">{refundConflict.message}</p>
+            )}
+            {!refundConflict &&
+              fact.key === 'payment_outcome' &&
+              fact.value === 'refund_pending' &&
+              p.body.timeline.some((event) => event.event_type === 'refund_initiated') &&
+              p.body.follow_up.requirements.includes('bank_settlement_document') && (
+                <div className="notice warning">
+                  <strong>Нужна выписка о зачислении</strong>
+                  <p>
+                    Запрос передан в банк. Сверьте номер трассы в журнале и выписке, затем проверьте
+                    дату проводки по карте получателя. Пока можно подтвердить только статус «Возврат
+                    в обработке».
+                  </p>
+                </div>
+              )}
             <EvidenceList
               evidence={fact.evidence}
               path={['facts', i, 'evidence']}
@@ -99,45 +127,54 @@ export function ProposalRead({
         {p.body.timeline.length === 0 ? <p className="subtle">События не выделены.</p> : null}
       </section>
       <section className="analysis-section">
-        <h3>Что требуется уточнить</h3>
-        <p className="subtle">
-          Предложение модели о готовности: <strong>{label(p.body.readiness)}</strong>. Оно не
-          заменяет решение оператора.
-        </p>
-        <p>{label(p.body.follow_up.action)}</p>
-        {p.body.follow_up.requirements.length ? (
-          <ul className="requirements">
-            {p.body.follow_up.requirements.map((r) => (
-              <li key={r}>{label(r)}</li>
-            ))}
-          </ul>
+        {refundConflict ? (
+          <>
+            <h3>Следующий шаг</h3>
+            <p>Сверьте журнал и приложенную выписку. Исправьте статус возврата и хронологию.</p>
+          </>
         ) : (
-          <p className="subtle">Дополнительные подтверждения в ответе не указаны.</p>
+          <>
+            <h3>Что требуется уточнить</h3>
+            <p className="subtle">
+              Предложение модели о готовности: <strong>{label(p.body.readiness)}</strong>. Оно не
+              заменяет решение оператора.
+            </p>
+            <p>{label(p.body.follow_up.action)}</p>
+            {p.body.follow_up.requirements.length ? (
+              <ul className="requirements">
+                {p.body.follow_up.requirements.map((r) => (
+                  <li key={r}>{label(r)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="subtle">Дополнительные подтверждения в ответе не указаны.</p>
+            )}
+            {p.body.follow_up.locator ? (
+              <p className="subtle">
+                Источник следующего шага: <code>{p.body.follow_up.locator}</code>
+              </p>
+            ) : null}
+            <button
+              className="secondary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    p.body.follow_up.requirements.map(label).join('\n'),
+                  );
+                  setCopyStatus('Требования скопированы');
+                } catch {
+                  setCopyStatus('Не удалось скопировать. Выделите текст требований вручную.');
+                }
+              }}
+              disabled={!p.body.follow_up.requirements.length}
+            >
+              Скопировать требования
+            </button>
+            <p role="status" className="subtle">
+              {copyStatus}
+            </p>
+          </>
         )}
-        {p.body.follow_up.locator ? (
-          <p className="subtle">
-            Источник следующего шага: <code>{p.body.follow_up.locator}</code>
-          </p>
-        ) : null}
-        <button
-          className="secondary"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(
-                p.body.follow_up.requirements.map(label).join('\n'),
-              );
-              setCopyStatus('Требования скопированы');
-            } catch {
-              setCopyStatus('Не удалось скопировать. Выделите текст требований вручную.');
-            }
-          }}
-          disabled={!p.body.follow_up.requirements.length}
-        >
-          Скопировать требования
-        </button>
-        <p role="status" className="subtle">
-          {copyStatus}
-        </p>
       </section>
       <section className="checks analysis-section">
         <h3>

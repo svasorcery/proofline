@@ -162,6 +162,58 @@ def submitted_card() -> AssemblyOutput:
     )
 
 
+def test_credit_by_receipt_makes_a_repeated_statement_request_inconsistent() -> None:
+    capture = "2026-07-01T10:00:00Z | capture | аренда, 42 EUR, чек SK-17"
+    ledger = f"{capture}\n{SUBMIT}"
+    link = "Покупка SK-17. Код возврата other123."
+    posting = f"{SETTLED_AT} | КРЕДИТ | возврат по чеку SK-17, +42 EUR."
+    final = "Зачислено на карту •0193. Операция проведена окончательно, остаток увеличен."
+    bank = "\n".join((link, posting, final))
+    result = validate_assembly(submitted_card(), context(ledger, bank))
+    assert [i.code for i in result.issues] == ["refund_fact_event_conflict"]
+    assert not validate_assembly(submitted_card(), context(ledger)).issues
+
+    settled = settled_card()
+    settled.facts[0].evidence[1].fragments = [link, posting, final]
+    settled.timeline[-1].evidence[0].fragments = [posting, link, final]
+    assert not validate_assembly(settled, context(ledger, bank)).issues
+    settled.timeline[-1].evidence[0].fragments.remove(final)
+    assert validate_assembly(settled, context(ledger, bank)).state == "blocked_for_approval"
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("other123", "other1234"),
+        ("Покупка SK-17.", "Покупка SK-177."),
+        ("по чеку SK-17,", "по чеку SK-18,"),
+        ("+42 EUR", "+41 EUR"),
+        ("+42 EUR", "+42 USD"),
+        ("+42 EUR", "-42 EUR"),
+        ("КРЕДИТ", "ОЖИДАНИЕ"),
+        ("Зачислено", "Не зачислено"),
+        ("проведена окончательно", "ожидает подтверждения"),
+        (SETTLED_AT, "2026-07-02T06:59:59Z"),
+    ],
+)
+def test_incomplete_or_unrelated_credit_does_not_override_the_request(old, new):
+    ledger = "2026-07-01T10:00:00Z | capture | аренда, 42 EUR, чек SK-17\n" + SUBMIT
+    bank = (
+        "Покупка SK-17. Код возврата other123.\n"
+        f"{SETTLED_AT} | КРЕДИТ | возврат по чеку SK-17, +42 EUR.\n"
+        "Зачислено на карту •0193. Операция проведена окончательно, остаток увеличен."
+    ).replace(old, new)
+    ctx = context(ledger, bank)
+    assert not validate_assembly(submitted_card(), ctx).issues
+    settled = settled_card()
+    settled.facts[0].evidence[1].fragments = bank.splitlines()
+    settled.timeline[-1].evidence[0].fragments = bank.splitlines()
+    settled.timeline[-1].time.value = bank.splitlines()[1].split()[0]
+    assert "refund_event_evidence_missing" in {
+        i.code for i in validate_assembly(settled, ctx).issues
+    }
+
+
 @pytest.mark.parametrize("mutation", ["fact", "event", "renamed", "deleted", "clipped"])
 def test_submission_alone_is_not_settlement(mutation: str) -> None:
     output = submitted_card()

@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     groq_test_assemble_reviewed_evidence: bool = False
     openai_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     openai_model: str = ""
-    validation_profile: str = Field(default="proofline-validation-v14", min_length=1)
+    validation_profile: str = Field(default="proofline-validation-v15", min_length=1)
     max_user_characters: int = Field(default=8000, gt=0)
     max_sources: int = Field(default=20, gt=0)
     max_source_characters: int = Field(default=20000, gt=0)

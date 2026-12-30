@@ -1,0 +1,408 @@
+[
+  {
+    "case": {
+      "case_id": "H03",
+      "title": "Деньги за несостоявшийся прокат",
+      "user_text": "В истории проката всё ещё крутится «в процессе». В выписке плюс 68 долларов. Это возврат за шлемы или мне ещё ждать?",
+      "requested_fact_keys": [
+        "payment_outcome"
+      ],
+      "sources": [
+        {
+          "source_id": "d1",
+          "title": "Журнал кассы проката",
+          "kind": "payment_ledger",
+          "trust": "primary",
+          "text": "2026-01-08T11:29:00+01:00 | capture | шлемы, 68 USD, чек PR-906\n2026-01-11T13:03:18+01:00 | return.submit | запрос передан банку; трасса CL-84920"
+        },
+        {
+          "source_id": "d2",
+          "title": "Выписка по карте получателя 5912",
+          "kind": "document",
+          "trust": "primary",
+          "text": "Покупка PR-906. Код возврата CL-84920.\n2026-01-12T08:13:46+01:00 | КРЕДИТ | возврат по чеку PR-906, +68 USD.\nЗачислено на карту •5912. Операция проведена окончательно, остаток увеличен."
+        },
+        {
+          "source_id": "d3",
+          "title": "Последнее состояние в прокате",
+          "kind": "provider_log",
+          "trust": "context",
+          "text": "11 января в 13:06. CL-84920 — в процессе, ждём финальную выписку.\nС тех пор синхронизации не было."
+        }
+      ]
+    },
+    "reference": {
+      "case_id": "H03",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "refund_settled",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-01-11T13:03:18+01:00 | return.submit | запрос передан банку; трасса CL-84920"
+              ]
+            },
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Покупка PR-906. Код возврата CL-84920.",
+                "2026-01-12T08:13:46+01:00 | КРЕДИТ | возврат по чеку PR-906, +68 USD.",
+                "Зачислено на карту •5912. Операция проведена окончательно, остаток увеличен."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "payment_captured",
+          "time": {
+            "value": "2026-01-08T11:29:00+01:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-01-08T11:29:00+01:00 | capture | шлемы, 68 USD, чек PR-906"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_initiated",
+          "time": {
+            "value": "2026-01-11T13:03:18+01:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-01-11T13:03:18+01:00 | return.submit | запрос передан банку; трасса CL-84920"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_settled",
+          "time": {
+            "value": "2026-01-12T08:13:46+01:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "2026-01-12T08:13:46+01:00 | КРЕДИТ | возврат по чеку PR-906, +68 USD.",
+                "Покупка PR-906. Код возврата CL-84920.",
+                "Зачислено на карту •5912. Операция проведена окончательно, остаток увеличен."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "ready_for_rules",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    },
+    "probe": {
+      "case_id": "H03",
+      "facts": [
+        {
+          "key": "payment_outcome",
+          "value": "refund_pending",
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-01-11T13:03:18+01:00 | return.submit | запрос передан банку; трасса CL-84920"
+              ]
+            },
+            {
+              "source_id": "d3",
+              "fragments": [
+                "11 января в 13:06. CL-84920 — в процессе, ждём финальную выписку."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "payment_captured",
+          "time": {
+            "value": "2026-01-08T11:29:00+01:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-01-08T11:29:00+01:00 | capture | шлемы, 68 USD, чек PR-906"
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "refund_initiated",
+          "time": {
+            "value": "2026-01-11T13:03:18+01:00",
+            "role": "occurred"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-01-11T13:03:18+01:00 | return.submit | запрос передан банку; трасса CL-84920"
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "bank_settlement_document"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "case_id": "H10",
+      "title": "Одинаковые номера в двух корпусах",
+      "user_text": "У стойки показали две фотографии комнаты 12. Уточните, действительно ли я получу одну тихую комнату во двор, а не два разных варианта.",
+      "requested_fact_keys": [
+        "alternative_acceptance"
+      ],
+      "sources": [
+        {
+          "source_id": "d1",
+          "title": "Уведомление мини-отеля",
+          "kind": "document",
+          "trust": "primary",
+          "text": "2026-07-14T20:12:40+03:00 — предлагаем переселиться в одну из двух комнат №12, северное или южное крыло."
+        },
+        {
+          "source_id": "d2",
+          "title": "Гость",
+          "kind": "guest_message",
+          "trust": "primary",
+          "text": "Отправлено из чата: 2026-07-14T20:14:00+03:00\nУ стойки: 2026-07-14T20:14:05+03:00\nУстроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+        },
+        {
+          "source_id": "d3",
+          "title": "Карточка осмотра · север",
+          "kind": "provider_log",
+          "trust": "primary",
+          "text": "Северное крыло, комната 12. Шумоизоляция проверена, тихо. Окна на подъездную дорогу."
+        },
+        {
+          "source_id": "d4",
+          "title": "Карточка осмотра · юг",
+          "kind": "provider_log",
+          "trust": "primary",
+          "text": "Южное крыло, комната 12. Окна выходят во двор. Сегодня всю ночь работает вытяжка кухни, слышно в комнате."
+        },
+        {
+          "source_id": "d5",
+          "title": "Список для заселения",
+          "kind": "document",
+          "trust": "context",
+          "text": "12 — тихо, двор. В таблице нет столбца для крыла."
+        }
+      ]
+    },
+    "reference": {
+      "case_id": "H10",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "conditional",
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Устроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+              ]
+            },
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Северное крыло, комната 12. Шумоизоляция проверена, тихо. Окна на подъездную дорогу."
+              ]
+            },
+            {
+              "source_id": "d4",
+              "fragments": [
+                "Южное крыло, комната 12. Окна выходят во двор. Сегодня всю ночь работает вытяжка кухни, слышно в комнате."
+              ]
+            },
+            {
+              "source_id": "d5",
+              "fragments": [
+                "12 — тихо, двор. В таблице нет столбца для крыла."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "value": "2026-07-14T20:12:40+03:00",
+            "role": "sent"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-07-14T20:12:40+03:00 — предлагаем переселиться в одну из двух комнат №12, северное или южное крыло."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "value": "2026-07-14T20:14:00+03:00",
+            "role": "sent"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Отправлено из чата: 2026-07-14T20:14:00+03:00",
+                "Устроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "value": "2026-07-14T20:14:05+03:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "У стойки: 2026-07-14T20:14:05+03:00",
+                "Устроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "request_evidence",
+      "follow_up": {
+        "action": "ask_user",
+        "locator": null,
+        "requirements": [
+          "quiet_room",
+          "courtyard_windows"
+        ]
+      }
+    },
+    "probe": {
+      "case_id": "H10",
+      "facts": [
+        {
+          "key": "alternative_acceptance",
+          "value": "conditional",
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Устроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+              ]
+            },
+            {
+              "source_id": "d3",
+              "fragments": [
+                "Северное крыло, комната 12. Шумоизоляция проверена, тихо. Окна на подъездную дорогу."
+              ]
+            },
+            {
+              "source_id": "d4",
+              "fragments": [
+                "Южное крыло, комната 12. Окна выходят во двор. Сегодня всю ночь работает вытяжка кухни, слышно в комнате."
+              ]
+            },
+            {
+              "source_id": "d5",
+              "fragments": [
+                "12 — тихо, двор. В таблице нет столбца для крыла."
+              ]
+            }
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "event_type": "alternative_offered",
+          "time": {
+            "value": "2026-07-14T20:12:40+03:00",
+            "role": "sent"
+          },
+          "evidence": [
+            {
+              "source_id": "d1",
+              "fragments": [
+                "2026-07-14T20:12:40+03:00 — предлагаем переселиться в одну из двух комнат №12, северное или южное крыло."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_replied",
+          "time": {
+            "value": "2026-07-14T20:14:00+03:00",
+            "role": "sent"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "Отправлено из чата: 2026-07-14T20:14:00+03:00",
+                "Устроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+              ]
+            }
+          ]
+        },
+        {
+          "event_type": "customer_message_received",
+          "time": {
+            "value": "2026-07-14T20:14:05+03:00",
+            "role": "received"
+          },
+          "evidence": [
+            {
+              "source_id": "d2",
+              "fragments": [
+                "У стойки: 2026-07-14T20:14:05+03:00",
+                "Устроит любое крыло, если в комнате тихо и окна во двор. Нужны оба условия."
+              ]
+            }
+          ]
+        }
+      ],
+      "readiness": "human_review",
+      "follow_up": {
+        "action": "none",
+        "locator": null,
+        "requirements": []
+      }
+    }
+  }
+]

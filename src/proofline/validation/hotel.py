@@ -9,10 +9,8 @@ from proofline.domain.assembly import AssemblyOutput, Evidence
 from proofline.domain.hotel_reply import ROOM_CONDITIONS, RoomCondition, RoomOffer, matches_room
 from proofline.domain.sources import SourceSnapshot, ValidationContext
 from proofline.validation.result import ResolvedFragment, ValidationIssue
+from proofline.validation.timestamps import parse_instant
 
-_HEADER = re.compile(
-    r"^(?:Date|Received by hotel|Написано|Доставлено отелю|Отправка|У отеля):[^\n]*\n", re.I
-)
 _DECLINE = re.compile(
     r"(?:спасибо,?\s*(?:но\s+)?)?в\s+(?:номер\s+)?(?P<room>\d+)\s+не переезжа(?:ем|ю)"
     r"(?:[.!]\s*мы оста[её]мся здесь(?:, [^\n.!?]+)?)?[.!]?",
@@ -39,9 +37,18 @@ class HotelReview:
 
 
 def _guest_text(source: SourceSnapshot) -> str:
+    """Only skip leading timestamp fields. Keep the whole reply, including later lines."""
     text = source.text.strip()
-    while header := _HEADER.match(text):
-        text = text[header.end() :].strip()
+    while "\n" in text:
+        line, _, rest = text.partition("\n")
+        label, _, value = line.partition(":")
+        if not label.replace(" ", "").isalpha():
+            break
+        try:
+            parse_instant(value.strip())
+        except (ValueError, OverflowError):
+            break
+        text = rest.lstrip()
     return text
 
 

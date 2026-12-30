@@ -110,6 +110,26 @@ def test_a_partial_answer_must_be_cited_by_the_fact():
     assert check(case, body).state == "blocked_for_approval"
 
 
+def test_chat_headers_do_not_replace_the_guests_full_statement_or_the_two_questions():
+    case, body = example("N04")
+    guest = next(s for s in case["sources"] if s["kind"] == "guest_message")
+    first, second, message = guest["text"].split("\n", 2)
+    for header, label in [(first, "Из приложения"), (second, "На стойке")]:
+        updated = label + ": " + header.split(": ", 1)[1]
+        guest["text"] = guest["text"].replace(header, updated)
+        for item in [*body.timeline, *body.facts]:
+            for proof in item.evidence:
+                proof.fragments = [f.replace(header, updated) for f in proof.fragments]
+    assert not check(case, body).issues
+    body.follow_up.requirements.clear()
+    body.follow_up.action = "none"
+    body.readiness = "human_review"
+    assert [i.code for i in check(case, body).issues] == ["hotel_missing_condition"]
+    guest["text"] += "\nУточнение: подойдут только оба условия вместе."
+    assert message in guest["text"]
+    assert "hotel_guest_proof_missing" in {i.code for i in check(case, body).issues}
+
+
 def test_internal_approval_without_guest_message_cannot_be_guest_consent():
     case, body = example("N09", error=True)
     case["sources"] = [s for s in case["sources"] if s["kind"] != "guest_message"]

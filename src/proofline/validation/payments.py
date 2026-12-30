@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from proofline.domain.assembly import AssemblyOutput
 from proofline.domain.sources import SourceSnapshot, ValidationContext
-from proofline.validation.result import ResolvedFragment, ValidationIssue
+from proofline.validation.result import FieldPath, ResolvedFragment, ValidationIssue
 from proofline.validation.timestamps import parse_instant
 
 
@@ -28,9 +28,12 @@ _ARN = _BankFormat(
     "Возврат по этому ARN зачислен на карту клиента в полном объёме.",
 )
 _FORMATS = (_STATEMENT, _ARN)
+_RECEIPT = re.compile(r"Покупка ([\w-]+)\. Код возврата ([\w-]+)\.", re.I)
 
 
 def bank_trace(line: str) -> str | None:
+    if receipt := _RECEIPT.fullmatch(line):
+        return receipt[2]
     return next((line[len(f.trace) :] for f in _FORMATS if line.startswith(f.trace)), None)
 
 
@@ -39,7 +42,8 @@ class _Posting:
     statement_id: str
     trace: str
     time: str
-    fields: _BankFormat
+    proof: frozenset[str]
+    dated_line: str
 
 
 def _ledger_row(line: str) -> tuple[str, str, str] | None:
@@ -57,31 +61,73 @@ def _submission(line: str) -> tuple[str, str] | None:
     return (match[1], row[0]) if match else None
 
 
-def _posting(source: SourceSnapshot, submissions: set[tuple[str, str]]) -> _Posting | None:
-    """The supported statement has one trace and one posting, even outside the excerpt."""
-    lines = [line.strip() for line in source.text.splitlines()]
-    # Never assemble a posting out of fields from different document formats.
-    present = [
-        f
-        for f in _FORMATS
-        if any(line.startswith((f.trace, f.posted)) or line == f.credit for line in lines)
+def _receipt_credit(lines: list[str], receipt: str, ledger: SourceSnapshot) -> str | None:
+    """A signed credit must refer to the same receipt and amount as the original charge."""
+    if len(lines) != 3:
+        return None
+    row = _ledger_row(lines[1])
+    if not row or row[1] != "кредит":
+        return None
+    credit = re.fullmatch(r"возврат по чеку ([\w-]+), \+(\d+(?:[.,]\d+)? [A-Z]{3})\.?", row[2])
+    if not credit or credit[1] != receipt or not re.search("[1-9]", credit[2]):
+        return None
+    captures = [
+        r[2] for line in ledger.text.splitlines() if (r := _ledger_row(line)) and r[1] == "capture"
     ]
-    if len(present) != 1:
+    if len(captures) != 1 or not re.search(
+        rf"(?<![\d.,-]){re.escape(credit[2])}, чек {re.escape(receipt)}\.?$", captures[0]
+    ):
         return None
-    fields = present[0]
-    traces = [line.removeprefix(fields.trace) for line in lines if line.startswith(fields.trace)]
-    times = [line.removeprefix(fields.posted) for line in lines if line.startswith(fields.posted)]
-    if len(traces) != 1 or len(times) != 1 or lines.count(fields.credit) != 1:
+    if not re.fullmatch(
+        r"Зачислено на карту [•*]*\d+\. Операция проведена окончательно(?:, остаток увеличен)?\.?",
+        lines[2],
+    ):
         return None
-    matching = [time for trace, time in submissions if trace == traces[0]]
-    if len(matching) != 1:
+    return row[0]
+
+
+def _posting(source: SourceSnapshot, ledgers: list[SourceSnapshot]) -> _Posting | None:
+    """Resolve one request by trace, then keep the actual proof lines for both checks."""
+    lines = [line.strip() for line in source.text.splitlines() if line.strip()]
+    links = [(line, trace) for line in lines if (trace := bank_trace(line)) is not None]
+    if len(links) != 1:
         return None
+    link, trace = links[0]
+    requests = [
+        (ledger, entry[1])
+        for ledger in ledgers
+        for line in ledger.text.splitlines()
+        if (entry := _submission(line)) and entry[0] == trace
+    ]
+    if len(requests) != 1:
+        return None
+    ledger, submitted = requests[0]
+    if receipt := _RECEIPT.fullmatch(link):
+        # Ignore a statement heading, but require one complete, contiguous transaction.
+        record = lines[lines.index(link) :]
+        at = _receipt_credit(record, receipt[1], ledger)
+        if not at:
+            return None
+        posting = _Posting(source.source_id, trace, at, frozenset(record), record[1])
+    else:
+        fields = next(f for f in _FORMATS if link.startswith(f.trace))
+        dates = [line for line in lines if any(line.startswith(f.posted) for f in _FORMATS)]
+        credits = [line for line in lines if any(line == f.credit for f in _FORMATS)]
+        if len(dates) != 1 or not dates[0].startswith(fields.posted) or credits != [fields.credit]:
+            return None
+        posting = _Posting(
+            source.source_id,
+            trace,
+            dates[0].removeprefix(fields.posted),
+            frozenset((link, fields.credit)),
+            dates[0],
+        )
     try:
-        if parse_instant(times[0]) < parse_instant(matching[0]):
+        if parse_instant(posting.time) < parse_instant(submitted):
             return None
     except (ValueError, OverflowError):
         return None
-    return _Posting(source.source_id, traces[0], times[0], fields)
+    return posting
 
 
 def _cited_lines(source: SourceSnapshot, span: ResolvedFragment) -> Iterator[str]:
@@ -102,12 +148,18 @@ def check_refund_settlement(
         if f.key == "payment_outcome" and f.value == "refund_settled"
     ]
     events = [(i, e) for i, e in enumerate(output.timeline) if e.event_type == "refund_settled"]
-    if not facts and not events:
+    pending = [
+        i
+        for i, f in enumerate(output.facts)
+        if f.key == "payment_outcome"
+        and f.value == "refund_pending"
+        and "bank_settlement_document" in output.follow_up.requirements
+    ]
+    if not facts and not events and not pending:
         return []
     sources = {s.source_id: s for s in context.sources}
-    ledger = [
-        line for s in context.sources if s.kind == "payment_ledger" for line in s.text.splitlines()
-    ]
+    ledgers = [s for s in context.sources if s.kind == "payment_ledger"]
+    ledger = [line for s in ledgers for line in s.text.splitlines()]
     released = (
         any(e.event_type == "authorization_released" for e in output.timeline)
         or any(
@@ -115,41 +167,55 @@ def check_refund_settlement(
         )
         or any(row[1] == "auth.reverse" for line in ledger if (row := _ledger_row(line)))
     )
-    submissions = {entry for line in ledger if (entry := _submission(line))}
     postings = [
         posting
         for s in context.sources
-        if s.kind == "document" and (posting := _posting(s, submissions))
+        if s.kind == "document" and (posting := _posting(s, ledgers))
     ]
+
+    # Keep evidence local to each claim, even when two claims cite the same document.
+    documents: dict[tuple[FieldPath, str], set[str]] = {}
+    traces: dict[FieldPath, set[str]] = {}
+    for span in fragments:
+        claim = span.path[:2]
+        source = sources[span.source_id]
+        lines = _cited_lines(source, span)
+        if source.kind == "document":
+            documents.setdefault((claim, span.source_id), set()).update(lines)
+        elif source.kind == "payment_ledger":
+            traces.setdefault(claim, set()).update(
+                entry[0] for line in lines if (entry := _submission(line))
+            )
 
     def cited(group: str, index: int) -> dict[_Posting, bool]:
         # A fact links the request to the credit. An event dates that same credit.
         # With a hold release, retain the stricter proof in both sets of citations.
-        documents: dict[str, set[str]] = {}
-        traces: set[str] = set()
-        for span in fragments:
-            if span.path[:2] != (group, index):
-                continue
-            source = sources[span.source_id]
-            lines = _cited_lines(source, span)
-            if source.kind == "document":
-                documents.setdefault(source.source_id, set()).update(lines)
-            elif source.kind == "payment_ledger":
-                traces.update(submission[0] for line in lines if (submission := _submission(line)))
+        selected = traces.get((group, index), set())
         matches = {}
         for posting in postings:
-            statement_lines = documents.get(posting.statement_id, set())
-            fields = posting.fields
-            if not {fields.trace + posting.trace, fields.credit} <= statement_lines:
+            statement_lines = documents.get(((group, index), posting.statement_id), set())
+            if not posting.proof <= statement_lines:
                 continue
-            if (released or group == "facts" or traces) and traces != {posting.trace}:
+            if (released or group == "facts" or selected) and selected != {posting.trace}:
                 continue
-            dated = fields.posted + posting.time in statement_lines
+            dated = posting.dated_line in statement_lines
             if dated or not released:
                 matches[posting] = dated
         return matches
 
     issues: list[ValidationIssue] = []
+    if pending and len(postings) == len(ledgers) == 1:
+        posting = postings[0]
+        for index in pending:
+            if traces.get(("facts", index)) == {posting.trace}:
+                issues.append(
+                    ValidationIssue(
+                        "refund_fact_event_conflict",
+                        ("facts", index, "value"),
+                        f"В выписке уже есть зачисление по коду {posting.trace}. "
+                        "Сверьте его с журналом, прежде чем снова запрашивать выписку.",
+                    )
+                )
     verified: set[_Posting] = set()
     for index, event in events:
         linked = cited("timeline", index)
@@ -158,7 +224,12 @@ def check_refund_settlement(
             verified.update(matches)
             continue
         posting = next(iter(linked)) if len(linked) == 1 else None
-        if not released and posting and posting.fields == _ARN and posting.time != event.time.value:
+        if (
+            not released
+            and posting
+            and posting.dated_line.startswith(_ARN.posted)
+            and posting.time != event.time.value
+        ):
             issues.append(
                 ValidationIssue(
                     "refund_posting_time_mismatch",

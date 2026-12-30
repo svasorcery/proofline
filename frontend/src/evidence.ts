@@ -40,6 +40,24 @@ export function splitCodePoints(
   };
 }
 
+export function matchesSpan(
+  source: Pick<EvidenceSource, 'source_id' | 'version_id' | 'text_sha256'>,
+  points: readonly string[],
+  span: SpanView,
+): boolean {
+  return (
+    span.source_id === source.source_id &&
+    span.source_version_id === source.version_id &&
+    span.source_sha256 === source.text_sha256 &&
+    Number.isInteger(span.start_cp) &&
+    Number.isInteger(span.end_cp) &&
+    span.start_cp >= 0 &&
+    span.end_cp > span.start_cp &&
+    span.end_cp <= points.length &&
+    points.slice(span.start_cp, span.end_cp).join('') === span.fragment
+  );
+}
+
 export function highlightSegments(
   source: EvidenceSource,
   spans: readonly SpanView[],
@@ -52,16 +70,7 @@ export function highlightSegments(
     .filter(({ span }) => span.source_id === source.source_id);
   if (!relevant.length) return plain();
   for (const { span } of relevant) {
-    if (
-      span.source_version_id !== source.version_id ||
-      span.source_sha256 !== source.text_sha256 ||
-      !Number.isInteger(span.start_cp) ||
-      !Number.isInteger(span.end_cp) ||
-      span.start_cp < 0 ||
-      span.end_cp <= span.start_cp ||
-      span.end_cp > points.length ||
-      points.slice(span.start_cp, span.end_cp).join('') !== span.fragment
-    ) {
+    if (!matchesSpan(source, points, span)) {
       return plain();
     }
   }

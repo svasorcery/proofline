@@ -150,9 +150,10 @@ def release_cards(study: Path) -> list[tuple[dict, dict]]:
 
 
 def demo_cards(study: Path, case_id: str) -> list[tuple[dict, dict]]:
-    if case_id == "event-pairs":
+    if case_id in {"event-pairs", "H03-H10"}:
         cards = []
-        for row in json.loads(Path(__file__).with_name("event_pairs.json").read_bytes()):
+        filename = "event_pairs.json" if case_id == "event-pairs" else "receipt_and_chat.json"
+        for row in json.loads(Path(__file__).with_name(filename).read_bytes()):
             case, correct = row["case"], row["reference"]
             cards.append((case, row["probe"]))
             correct["case_id"] = case["case_id"] + "B"
@@ -245,7 +246,17 @@ def main() -> None:
     parser.add_argument("--study", type=Path, default=Path("evals/generalization/v1"))
     parser.add_argument(
         "--case",
-        choices=("N02", "N07-N08", "N10", "N11", "N14", "hotel", "N15-N16", "event-pairs"),
+        choices=(
+            "N02",
+            "N07-N08",
+            "N10",
+            "N11",
+            "N14",
+            "hotel",
+            "N15-N16",
+            "event-pairs",
+            "H03-H10",
+        ),
         default="N11",
     )
     parser.add_argument("--host", default="127.0.0.1")
