@@ -1,0 +1,75 @@
+.order-comparison {
+  --order-color: var(--green);
+  --order-bg: #edf7f3;
+  margin-block: 0.55rem 0.85rem;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.order-comparison[data-conflict='true'] {
+  --order-color: var(--red);
+  --order-bg: #fff1eb;
+}
+.order-comparison h4 {
+  margin: 0;
+  background: var(--order-bg);
+  color: var(--order-color);
+  padding: 0.62rem 0.8rem;
+  font-size: 0.94rem;
+}
+.order-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  table-layout: fixed;
+  font-size: 0.88rem;
+}
+.order-comparison th,
+.order-comparison td {
+  padding: 0.35rem 0.7rem;
+  border-top: 1px solid var(--line);
+}
+.order-comparison th:nth-child(2) {
+  width: 39%;
+}
+.order-comparison thead th {
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.order-comparison tr > :last-child {
+  background: var(--panel);
+}
+.order-comparison .text-button {
+  font-size: inherit;
+  padding: 0;
+  text-align: left;
+}
+.order-comparison time small {
+  display: block;
+  color: var(--muted);
+}
+.order-comparison time span {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.order-comparison p {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  padding: 0.48rem 0.75rem;
+  color: var(--muted);
+}
+@media (max-width: 1000px) {
+  .order-comparison th,
+  .order-comparison td {
+    padding: 0.32rem 0.36rem;
+    overflow-wrap: anywhere;
+  }
+  .order-comparison table {
+    font-size: 0.82rem;
+  }
+  .order-comparison time small {
+    font-size: 0.76rem;
+  }
+}

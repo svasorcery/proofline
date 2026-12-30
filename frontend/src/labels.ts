@@ -1,6 +1,18 @@
-import type { Money } from './api-types';
+import type { Money, RelocationStepView } from './api-types';
+
+export function relocationStage(history: RelocationStepView[]) {
+  const last = history.at(-1);
+  if (!last) return 'Ожидает исполнителя';
+  if (last.action === 'close_without_relocation') return 'Закрыто без переселения';
+  if (last.action === 'return') return 'Возвращено оператору';
+  if (last.action === 'close') return 'Обращение закрыто';
+  if (last.action === 'claim') return 'В работе';
+  if (last.action === 'arrange') return 'Ожидает результата';
+  return last.outcome === 'completed' ? 'Готово к закрытию' : 'Требуется сверка';
+}
 
 export const statusLabels: Record<string, string> = {
+  closed: 'Закрыто',
   unanalysed: 'Без разбора',
   stale: 'Входные данные изменились',
   needs_revalidation: 'Требуется повторная проверка',
@@ -11,6 +23,7 @@ export const statusLabels: Record<string, string> = {
 };
 
 const labels: Record<string, string> = {
+  ANALYSIS_QUEUE_FULL: 'Все места в очереди заняты. Повторите запуск позже.',
   ...statusLabels,
   alternative_acceptance: 'Согласие на альтернативу',
   payment_outcome: 'Результат платежа',
@@ -42,6 +55,14 @@ const labels: Record<string, string> = {
   human_review: 'Нужна проверка человека',
   none: 'Следующий шаг не предложен',
   ask_user: 'Запросить у клиента',
+  find_alternative: 'Подобрать другой вариант на тех же условиях',
+  consult_guest: 'Уточнить у гостя, как поступить',
+  request_quiet_room: 'Получить подтверждение тишины от отеля',
+  clarify_after_decline: 'Уточнить дальнейшие пожелания гостя',
+  close_without_relocation: 'Закрыть обращение без переселения',
+  STAY_NOT_READY: 'Проверьте окончательный ответ гостя и подтвердите актуальную версию разбора.',
+  STAY_VERIFICATION_REQUIRED: 'Подтвердите, что гость остаётся в исходном номере.',
+  guest_message: 'Ответ гостя',
   read_source: 'Прочитать источник',
   query_provider: 'Запросить у поставщика',
   query_payment: 'Запросить платёжные данные',
@@ -53,7 +74,6 @@ const labels: Record<string, string> = {
   bank_settlement_document: 'Банковский документ о зачислении',
   document: 'Документ',
   provider_log: 'Журнал поставщика',
-  guest_message: 'Ответ гостя',
   payment_ledger: 'Платёжный журнал',
   synthetic: 'Учебные данные',
   replay: 'Записанный ответ',
@@ -72,6 +92,35 @@ const labels: Record<string, string> = {
   VALIDATION_PROFILE_CHANGED: 'Правила проверки изменились. Выполните повторную проверку.',
   VALIDATION_BLOCKED: 'Исправьте блокирующие замечания перед подтверждением.',
   ALREADY_REVIEWED: 'По этой версии уже принято решение. Для пересмотра создайте новую версию.',
+  REPLY_NOT_APPLICABLE: 'Условия продолжения изменились. Обновите обращение и проверьте источники.',
+  CONDITION_NOT_REQUESTED: 'Выберите только недостающие подтверждения по номеру.',
+  INVALID_REPLY_SOURCE: 'Выберите новую версию ответа из текущих источников.',
+  INVALID_DEPARTURE_REPLY:
+    'Сверьте последнее письмо с предложением. Нужны Date, Received by supplier и In-Reply-To с новым и прежним временем выезда. Проверьте порядок дат и часовые пояса.',
+  INVALID_WITHDRAWAL_ORIGINAL:
+    'Проверьте оригинал письма. Нужны текст отказа и одна строка Date с датой, временем и часовым поясом в формате ISO 8601.',
+  INVALID_DELIVERY_RECEIPT:
+    'Нужна одна отметка «Получено поставщиком» с датой, временем и часовым поясом в формате ISO 8601. Дата отправки не подходит.',
+  WITHDRAWAL_MESSAGE_MISMATCH:
+    'Для отдельных письма и квитанции нужен один и тот же Message-ID. Проверьте заголовки.',
+  WITHDRAWAL_DATE_CONFLICT:
+    'Получение указано раньше отправки. Сверьте письмо, квитанцию и часовые пояса.',
+  WITHDRAWAL_PROOF_CONFLICT:
+    'Изменение противоречит проверенным документам. Сверьте источники и оставьте подтверждённые события без изменений.',
+  INVALID_REPLY_QUOTE: 'Проверьте, что цитата встречается в выбранном источнике ровно один раз.',
+  ALREADY_TRANSFERRED: 'Обращение уже передано на переселение. Обновите данные.',
+  RELOCATION_REVIEW_REQUIRED: 'Сверьте обращение с версией, переданной на переселение.',
+  RELOCATION_RETURNED: 'Оформление остановлено. Обращение уже возвращено оператору.',
+  DECLINE_REQUIRED: 'Сверьте отказ гостя с переданным предложением.',
+  RELOCATION_ALREADY_ARRANGED:
+    'Переселение уже оформлено. Нужна отдельная сверка по номеру оформления.',
+  INVALID_RELOCATION_STEP: 'Этот шаг сейчас недоступен. Обновите обращение.',
+  NOT_ASSIGNEE: 'Обращение уже взял другой исполнитель.',
+  ROOM_CHECK_REQUIRED: 'Сверьте тишину и направление окон с письмом отеля.',
+  ROOM_NUMBER_MISMATCH: 'Проверьте номер комнаты в цитате и связь с выбранным предложением.',
+  CASE_CLOSED: 'Обращение уже закрыто. Обновите данные для просмотра результата.',
+  RELOCATION_NOT_READY:
+    'Для передачи нужны оба подтверждения отеля и актуальное решение оператора.',
   REPLAY_INPUT_MISMATCH: 'Для текущего набора данных нет совместимой записи replay.',
   REPLAY_NOT_FOUND: 'Эта запись replay не найдена.',
   LIVE_NOT_CONFIGURED: 'Live-режим ещё не настроен. Выберите совместимую запись replay.',

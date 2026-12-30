@@ -183,14 +183,168 @@ function EvidenceFields({
   );
 }
 
+// An explicit choice in the existing editor. The server verifies the cited
+// operation and the operator's before/after answer again on save and approval.
+function EventPairEdit({
+  proposal,
+  body,
+  edit,
+  onSelectRecord,
+}: {
+  proposal: ProposalView;
+  body: AssemblyOutput;
+  edit: (change: (draft: AssemblyOutput) => void) => void;
+  onSelectRecord?: (proof: Evidence, at: string) => void;
+}) {
+  const [issue] = proposal.blocking_issues;
+  if (
+    !issue ||
+    proposal.blocking_issues.length !== 1 ||
+    issue.path[0] !== 'timeline' ||
+    typeof issue.path[1] !== 'number' ||
+    proposal.stale ||
+    !proposal.active ||
+    !proposal.validation_current ||
+    proposal.cancellation_review
+  )
+    return null;
+  const original = proposal.body.timeline[issue.path[1]];
+  const timing = body.facts.find((f) => f.key === 'withdrawal_timing');
+  const receipt = body.timeline.find((e) => e.event_type === 'customer_withdrawal');
+  if (
+    issue.code === 'withdrawal_message_unverified' &&
+    !receipt &&
+    timing?.value === 'unconfirmed' &&
+    body.follow_up.requirements.includes('delivery_receipt')
+  ) {
+    return (
+      <p role="status" className="notice">
+        В черновике получение не подтверждено. Запрос квитанции подготовлен, ничего не отправлено.
+      </p>
+    );
+  }
+  if (body.follow_up.action !== 'none') return null;
+  if (!original || !timing || !receipt) return null;
+  if (
+    issue.code === 'withdrawal_message_unverified' &&
+    original.event_type === 'customer_withdrawal' &&
+    body.timeline.some((e) => e.event_type === 'customer_replied') &&
+    body.timeline.filter((e) => e.event_type === 'customer_withdrawal').length === 1
+  ) {
+    return (
+      <div className="notice warning">
+        <strong>Нет подтверждения от адресата</strong>
+        <p>
+          Если оригинал уже есть, оставьте отправку и отмену. Уберём из хронологии неподтверждённое
+          получение.
+        </p>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() =>
+            edit((draft) => {
+              draft.facts.find((f) => f.key === 'withdrawal_timing')!.value = 'unconfirmed';
+              draft.timeline = draft.timeline.filter((e) => e.event_type !== 'customer_withdrawal');
+              draft.readiness = 'request_evidence';
+              draft.follow_up = {
+                action: 'ask_user',
+                locator: null,
+                requirements: ['delivery_receipt'],
+              };
+            })
+          }
+        >
+          Запросить только подтверждение доставки
+        </button>
+      </div>
+    );
+  }
+  if (
+    !['notification_time_used_as_cancellation', 'withdrawal_order_unverified'].includes(
+      issue.code,
+    ) ||
+    original.event_type !== 'supplier_cancelled' ||
+    body.timeline.length !== 2 ||
+    !body.facts.some((f) => f.key === 'cancellation_status' && f.value === 'confirmed')
+  )
+    return null;
+  const current = body.timeline.find((e) => e.event_type === 'supplier_cancelled');
+  if (!current) return null;
+  const rows = proposal.snapshot.catalog
+    .filter((s) => s.included && s.kind === 'provider_log')
+    .flatMap((s) =>
+      (s.text ?? '')
+        .split('\n')
+        .map((line) => ({ id: s.source_id, line, at: line.split('|')[0]!.trim() })),
+    )
+    .filter((row) => row.line.includes('|') && Number.isFinite(Date.parse(row.at)));
+  if (!rows.length) return null;
+  const changed =
+    current.time.value !== original.time.value ||
+    current.evidence[0]?.source_id !== original.evidence[0]?.source_id;
+  return (
+    <div className="notice warning">
+      <strong>{changed ? 'Отмена в черновике' : 'Выберите запись об отмене'}</strong>
+      {!changed && <p>{issue.message}</p>}
+      <p>
+        Отказ получен <b>{receipt.time.value}</b>
+      </p>
+      <div className="stack">
+        {rows.map((row, i) => {
+          const selected = current.evidence.some(
+            (e) => e.source_id === row.id && e.fragments.includes(row.line),
+          );
+          return (
+            <button
+              type="button"
+              key={i}
+              className="secondary journal-choice"
+              aria-pressed={selected}
+              disabled={selected}
+              onClick={() => {
+                const proof = { source_id: row.id, fragments: [row.line] };
+                onSelectRecord?.(proof, row.at);
+                edit((draft) => {
+                  const event = draft.timeline.find((e) => e.event_type === 'supplier_cancelled')!;
+                  event.time.value = row.at;
+                  event.evidence = [proof];
+                  draft.timeline.sort(
+                    (a, b) => Date.parse(a.time.value) - Date.parse(b.time.value),
+                  );
+                  draft.facts.find((f) => f.key === 'cancellation_status')!.evidence = [
+                    structuredClone(proof),
+                  ];
+                  const fact = draft.facts.find((f) => f.key === 'withdrawal_timing')!;
+                  fact.evidence = [...structuredClone(receipt.evidence), structuredClone(proof)];
+                  fact.value = 'unconfirmed';
+                });
+              }}
+            >
+              {selected ? 'Выбрано · ' : ''}
+              {row.line}
+            </button>
+          );
+        })}
+      </div>
+      {changed && (
+        <p role="status">
+          Время и цитаты обновлены. Сверьте порядок и укажите значение факта ниже.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ProposalEditor({
   proposal,
   busy,
   onSave,
   onCancel,
+  onSelectRecord,
 }: {
   proposal: ProposalView;
   busy: boolean;
+  onSelectRecord?: (proof: Evidence, at: string) => void;
   onSave: (body: AssemblyOutput, reason: string, expectedVersion: number) => Promise<void>;
   onCancel: () => void;
 }) {
@@ -252,6 +406,12 @@ export function ProposalEditor({
       </div>
       <fieldset disabled={busy || submitting} className="stack">
         <legend>Содержимое новой версии</legend>
+        <EventPairEdit
+          proposal={proposal}
+          body={body}
+          edit={edit}
+          onSelectRecord={onSelectRecord}
+        />
         <h3>Факты</h3>
         {body.facts.map((fact, factIndex) => (
           <fieldset className="editor-section stack" key={factIndex}>
@@ -291,6 +451,74 @@ export function ProposalEditor({
                 </select>
               </label>
             </div>
+            {fact.key === 'alternative_acceptance' &&
+              fact.value === 'confirmed' &&
+              proposal.blocking_issues.some(
+                (issue) => issue.code === 'departure_consent_missing',
+              ) && (
+                <div className="notice warning">
+                  <strong>Ответ не подтверждает согласие на перенос</strong>
+                  <p>
+                    Оставьте факт неподтверждённым и запросите прямой ответ. Отправка и получение
+                    письма останутся в хронологии.
+                  </p>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() =>
+                      edit((draft) => {
+                        const current = draft.facts[factIndex];
+                        if (!current) return;
+                        current.value = 'unconfirmed';
+                        draft.timeline = draft.timeline.filter(
+                          (event) => event.event_type !== 'alternative_accepted',
+                        );
+                        draft.readiness = 'request_evidence';
+                        draft.follow_up = {
+                          action: 'ask_user',
+                          locator: null,
+                          requirements: [
+                            ...new Set<RequirementKey>([
+                              ...draft.follow_up.requirements,
+                              'original_acceptance_reply',
+                            ]),
+                          ],
+                        };
+                      })
+                    }
+                  >
+                    Подготовить запрос уточнения
+                  </button>
+                </div>
+              )}
+            {fact.key === 'payment_outcome' &&
+              fact.value === 'refund_settled' &&
+              body.timeline.some((event) => event.event_type === 'refund_initiated') &&
+              !body.timeline.some(
+                (event) =>
+                  event.event_type === 'refund_settled' ||
+                  event.event_type === 'authorization_released',
+              ) && (
+                <div className="notice warning" role="status">
+                  <strong>В хронологии есть только запрос на возврат</strong>
+                  <p>
+                    Запись return.submit не подтверждает зачисление. Оставьте «Возврат в обработке»,
+                    пока не сверите трассу и дату проводки с выпиской.
+                  </p>
+                </div>
+              )}
+            {fact.key === 'payment_outcome' &&
+              fact.value === 'refund_settled' &&
+              body.timeline.some((event) => event.event_type === 'authorization_released') &&
+              !body.timeline.some((event) => event.event_type === 'refund_settled') && (
+                <div role="status" className="notice warning">
+                  <strong>В хронологии есть снятие резерва, но нет зачисления</strong>
+                  <p>
+                    Проверьте журнал и выписку. Если банк только снял резерв, выберите «Снята
+                    блокировка средств».
+                  </p>
+                </div>
+              )}
             <EvidenceFields
               evidence={fact.evidence}
               sources={sources}
@@ -386,6 +614,12 @@ export function ProposalEditor({
                 </select>
               </label>
             </div>
+            {event.event_type === 'supplier_cancelled' && (
+              <p className="subtle">
+                Сверьте время отмены с записью об операции поставщика. Уведомление могли подготовить
+                и отправить позже.
+              </p>
+            )}
             <EvidenceFields
               evidence={event.evidence}
               sources={sources}

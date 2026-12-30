@@ -10,6 +10,19 @@
 .proposal-editor .check {
   align-items: flex-start;
 }
+.proposal-editor .journal-choice {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  line-height: 1.5;
+}
+.proposal-editor .journal-choice[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 1;
+}
 .proposal-editor h2 {
   margin-bottom: 0.2rem;
 }
