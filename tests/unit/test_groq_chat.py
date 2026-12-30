@@ -5,6 +5,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from evals.groq_profiles import HistoricalGroq, verify
 from pydantic import SecretStr
 
 from proofline.config import Settings
@@ -145,6 +146,18 @@ def test_groq_explicit_effort_changes_only_one_wire_field_and_is_recorded(snapsh
         assert profile[field] == default.generation_profile[field]
 
 
+def test_offline_profiles_match_the_eight_original_attempts():
+    result = verify()
+    assert result["new_model_calls"] == 0
+    assert result["trials"]["v8/full-V04"] == "recorded HTTP 429"
+    assert list(result["trials"].values()).count("matched") == 7
+
+
+def test_historical_profiles_refuse_a_network_transport():
+    with pytest.raises(TypeError, match="MockTransport"):
+        HistoricalGroq(groq_prompt_profile="v3.3-test", transport=httpx.AsyncHTTPTransport())
+
+
 @pytest.mark.parametrize("case", ["V02", "V04"])
 def test_v33_test_wire_differs_from_archived_qwen_medium_only_in_instruction(case, monkeypatch):
     root = Path(__file__).resolve().parents[2]
@@ -183,8 +196,9 @@ def test_v33_test_wire_differs_from_archived_qwen_medium_only_in_instruction(cas
     )
     assert default_result.generation_profile["policy_sha256"] == historical_profile["policy_sha256"]
 
-    monkeypatch.setenv("GROQ_PROMPT_PROFILE", "v3.3-test")
-    candidate = create_live_provider(Settings(**options), transport=httpx.MockTransport(handle))
+    candidate = HistoricalGroq(
+        groq_prompt_profile="v3.3-test", transport=httpx.MockTransport(handle)
+    )
     result = candidate.generate(candidate.prepare(snapshot))
     assert result.error is None and len(calls) == 2
     assert calls[1].url == calls[0].url

@@ -10,7 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from proofline.application.errors import ApplicationError
-from proofline.config import GROQ_CONFIRMATION_PROFILES, Settings
+from proofline.config import Settings
 from proofline.domain.assembly import AssemblyOutput
 from proofline.domain.case_evidence import (
     reviewed_withdrawal_proof_missing,
@@ -192,11 +192,9 @@ def record_validation(
     output = AssemblyOutput.model_validate(proposal.body)
     context = snapshot.to_validation_context()
     result = validate_assembly(output, context)
-    binding = None
-    if settings.groq_prompt_profile in GROQ_CONFIRMATION_PROFILES:
-        binding = (settings.groq_test_acceptance_replies or {}).get(snapshot.case_id)
-        if binding is not None:
-            result = check_reply_events(output, snapshot, result, binding)
+    binding = (settings.groq_test_acceptance_replies or {}).get(snapshot.case_id)
+    if binding is not None:
+        result = check_reply_events(output, snapshot, result, binding)
     assemble_reviewed_evidence = settings.groq_test_assemble_reviewed_evidence
     required = settings.required_events(snapshot)
     result = check_required_events(

@@ -11,8 +11,10 @@ from proofline.domain.present_confirmations import IncludedAcceptanceReply
 from proofline.domain.required_events import RequiredEvent
 
 GROQ_CITATION_IDS_PROFILE = "v3.3-citation-ids-test"
-GROQ_CONFIRMATION_PROFILES = frozenset({"v3.3-confirmations-test", GROQ_CITATION_IDS_PROFILE})
-GROQ_CHOICES_PROFILES = GROQ_CONFIRMATION_PROFILES | {"v3.3-choices-test"}
+GROQ_PROFILE_ERROR = (
+    "Unsupported GROQ_PROMPT_PROFILE. Use v3.2 or v3.3-citation-ids-test. "
+    "For historical experiments see docs/live-provider.md."
+)
 GUEST_GROQ_MODEL = "openai/gpt-oss-20b"
 GUEST_MAX_COMPLETION_TOKENS = 1_000
 
@@ -33,13 +35,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
     llm_model: str = ""
     groq_reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
-    groq_prompt_profile: Literal[
-        "v3.2",
-        "v3.3-test",
-        "v3.3-choices-test",
-        "v3.3-confirmations-test",
-        "v3.3-citation-ids-test",
-    ] = "v3.2"
+    groq_prompt_profile: Literal["v3.2", "v3.3-citation-ids-test"] = "v3.2"
     groq_test_lookup_sources: dict[str, tuple[str, ...]] | None = None
     groq_test_acceptance_replies: dict[str, IncludedAcceptanceReply] | None = None
     groq_test_required_events: dict[str, tuple[RequiredEvent, ...]] | None = None
@@ -57,7 +53,7 @@ class Settings(BaseSettings):
 
     @property
     def effective_validation_profile(self) -> str:
-        if self.groq_prompt_profile not in GROQ_CONFIRMATION_PROFILES:
+        if self.groq_prompt_profile != GROQ_CITATION_IDS_PROFILE:
             return self.validation_profile
         event_bindings = {
             case_id: binding.model_dump(mode="json")
@@ -67,7 +63,7 @@ class Settings(BaseSettings):
         version = self.validation_profile
         if event_bindings:
             version += f"+reply-events-test-v1:{json_digest(event_bindings)}"
-        if self.groq_prompt_profile == GROQ_CITATION_IDS_PROFILE and self.groq_test_required_events:
+        if self.groq_test_required_events:
             timeline = {
                 case_id: [mark.model_dump(mode="json") for mark in marks]
                 for case_id, marks in self.groq_test_required_events.items()
@@ -138,6 +134,13 @@ class Settings(BaseSettings):
             return value.strip() or None
         return value
 
+    @field_validator("groq_prompt_profile", mode="before")
+    @classmethod
+    def require_runtime_profile(cls, value: object) -> object:
+        if value not in ("v3.2", GROQ_CITATION_IDS_PROFILE):
+            raise ValueError(GROQ_PROFILE_ERROR)
+        return value
+
     @model_validator(mode="after")
     def validate_groq_test_profile(self) -> Self:
         if (
@@ -154,56 +157,41 @@ class Settings(BaseSettings):
                 "GUEST_MODE Guest Live requires Groq GPT-OSS 20B, low reasoning, "
                 "and at most 1000 completion tokens"
             )
-        if (
-            self.groq_test_assemble_reviewed_evidence
-            and self.groq_prompt_profile != GROQ_CITATION_IDS_PROFILE
-        ):
-            raise ValueError(
-                "GROQ_TEST_ASSEMBLE_REVIEWED_EVIDENCE requires the citation ID test profile"
-            )
-        if (
-            self.groq_reasoning_effort == "none"
-            and self.groq_prompt_profile != GROQ_CITATION_IDS_PROFILE
-        ):
-            raise ValueError(
-                "groq_reasoning_effort=none requires the citation ID GROQ_PROMPT_PROFILE"
-            )
-        if self.groq_prompt_profile != "v3.2":
-            qwen_setting = self.llm_model == "qwen/qwen3.8-27b" and (
-                self.groq_reasoning_effort in {"medium", "none"}
-            )
-            gpt_oss_setting = (
-                self.groq_prompt_profile == GROQ_CITATION_IDS_PROFILE
-                and self.llm_model == "openai/gpt-oss-20b"
-                and self.groq_reasoning_effort == "low"
-            )
-            if self.llm_provider != "groq" or not (qwen_setting or gpt_oss_setting):
+        if self.groq_prompt_profile == "v3.2":
+            if self.groq_reasoning_effort == "none":
                 raise ValueError(
-                    "The selected GROQ_PROMPT_PROFILE requires an approved Groq model "
-                    "and reasoning effort for that test"
+                    "groq_reasoning_effort=none requires the citation ID GROQ_PROMPT_PROFILE"
                 )
-        if self.groq_test_lookup_sources and self.groq_prompt_profile not in GROQ_CHOICES_PROFILES:
-            raise ValueError("GROQ_TEST_LOOKUP_SOURCES requires an isolated Groq choices profile")
-        if (
-            self.groq_test_acceptance_replies
-            and self.groq_prompt_profile not in GROQ_CONFIRMATION_PROFILES
-        ):
-            raise ValueError(
-                "GROQ_TEST_ACCEPTANCE_REPLIES requires an isolated Groq confirmations profile"
-            )
-        if (
-            self.groq_test_case_evidence is not None
-            and self.groq_prompt_profile != GROQ_CITATION_IDS_PROFILE
-        ):
-            raise ValueError("GROQ_TEST_CASE_EVIDENCE requires the citation ID test profile")
-        if self.groq_test_required_events:
-            if self.groq_prompt_profile != GROQ_CITATION_IDS_PROFILE:
+            if self.groq_test_lookup_sources:
+                raise ValueError("GROQ_TEST_LOOKUP_SOURCES requires the citation ID test profile")
+            if self.groq_test_acceptance_replies:
+                raise ValueError(
+                    "GROQ_TEST_ACCEPTANCE_REPLIES requires the citation ID test profile"
+                )
+            if self.groq_test_case_evidence is not None:
+                raise ValueError("GROQ_TEST_CASE_EVIDENCE requires the citation ID test profile")
+            if self.groq_test_assemble_reviewed_evidence:
+                raise ValueError(
+                    "GROQ_TEST_ASSEMBLE_REVIEWED_EVIDENCE requires the citation ID test profile"
+                )
+            if self.groq_test_required_events:
                 raise ValueError("GROQ_TEST_REQUIRED_EVENTS requires the citation ID test profile")
-            if any(
-                len({mark.identity for mark in marks}) != len(marks)
-                for marks in self.groq_test_required_events.values()
-            ):
-                raise ValueError("GROQ_TEST_REQUIRED_EVENTS has repeated event identities")
+            return self
+
+        if self.llm_provider != "groq" or (self.llm_model, self.groq_reasoning_effort) not in {
+            ("qwen/qwen3.8-27b", "medium"),
+            ("qwen/qwen3.8-27b", "none"),
+            (GUEST_GROQ_MODEL, "low"),
+        }:
+            raise ValueError(
+                "The selected GROQ_PROMPT_PROFILE requires an approved Groq model "
+                "and reasoning effort for that test"
+            )
+        if self.groq_test_required_events and any(
+            len({mark.identity for mark in marks}) != len(marks)
+            for marks in self.groq_test_required_events.values()
+        ):
+            raise ValueError("GROQ_TEST_REQUIRED_EVENTS has repeated event identities")
         return self
 
     @field_validator("database_url")

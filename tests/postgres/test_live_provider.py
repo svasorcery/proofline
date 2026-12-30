@@ -8,6 +8,7 @@ from threading import Event
 
 import httpx
 import pytest
+from evals.groq_profiles import HistoricalGroq
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import select
@@ -119,8 +120,6 @@ def test_choices_profile_keeps_model_text_and_canonical_card_separate(setup, inv
         llm_provider="groq",
         llm_model="qwen/qwen3.8-27b",
         groq_reasoning_effort="medium",
-        groq_prompt_profile="v3.3-choices-test",
-        groq_test_lookup_sources={"V01": (target.source_id, included.source_id)},
         llm_api_key=SecretStr("offline-choices-key"),
     )
     wire = {
@@ -158,7 +157,11 @@ def test_choices_profile_keeps_model_text_and_canonical_card_separate(setup, inv
             },
         )
 
-    live = create_live_provider(settings, transport=httpx.MockTransport(handle))
+    live = HistoricalGroq(
+        groq_prompt_profile="v3.3-choices-test",
+        groq_test_lookup_sources={"V01": (target.source_id, included.source_id)},
+        transport=httpx.MockTransport(handle),
+    )
     app = create_app(settings, database=database, provider=catalog, live_provider=live)
     with TestClient(app) as client:
         patch = client.patch(
@@ -179,10 +182,10 @@ def test_choices_profile_keeps_model_text_and_canonical_card_separate(setup, inv
         assert profile["provider_schema_version"] == "assembly-choices-v1"
         assert profile["schema_version"] == "assembly-output-v1"
         assert profile["provider_lookup_source_ids"] == [target.source_id]
-        assert (
-            profile["prompt_version"]
-            == client.get("/api/v1/capabilities").json()["live_profile"]["prompt_version"]
-        )
+        # The stored request belongs to the injected historical provider only.
+        assert profile["prompt_version"].endswith("-choices-v1")
+        caps = client.get("/api/v1/capabilities").json()
+        assert caps["live_profile"]["policy_version"] == "proofline-policy-v3.2-candidate-1"
         schema = calls[0]["response_format"]["json_schema"]["schema"]
         assert schema["$defs"]["RequestedFacts"]["required"] == ["alternative_acceptance"]
         if invalid:
@@ -228,7 +231,8 @@ def test_confirmations_profile_persists_raw_output_and_checks_event_citations(se
         llm_provider="groq",
         llm_model="qwen/qwen3.8-27b",
         groq_reasoning_effort="medium",
-        groq_prompt_profile="v3.3-confirmations-test",
+        # Current validation still checks the reviewed reply against its source version.
+        groq_prompt_profile="v3.3-citation-ids-test",
         groq_test_acceptance_replies={
             "V04": {
                 "source_id": source.source_id,
@@ -263,7 +267,11 @@ def test_confirmations_profile_persists_raw_output_and_checks_event_citations(se
             },
         )
 
-    live = create_live_provider(settings, transport=httpx.MockTransport(handle))
+    live = HistoricalGroq(
+        groq_prompt_profile="v3.3-confirmations-test",
+        groq_test_acceptance_replies=settings.groq_test_acceptance_replies,
+        transport=httpx.MockTransport(handle),
+    )
     app = create_app(settings, database=database, provider=catalog, live_provider=live)
     with TestClient(app) as client:
         response = client.post(

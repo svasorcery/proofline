@@ -2,19 +2,21 @@
 
 import json
 import subprocess
+import sys
 from copy import deepcopy
 from pathlib import Path
 
 import httpx
-from pydantic import SecretStr
 
-from proofline.config import Settings
 from proofline.domain.inputs import AnalysisInput, canonical_json, json_digest
-from proofline.providers.factory import create_live_provider
 from proofline.providers.replay import ReplayCatalog
 from proofline.validation.assembly import validate_assembly
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from evals.groq_profiles import CHOICES, HistoricalGroq  # noqa: E402
+from evals.historical_validation import validate_assembly_v5  # noqa: E402
+
 ARCHIVE = ROOT / "evals/live/v6-groq-qwen-v33-2026-11-17"
 LOOKUP_ACTION = {
     "document": "read_source",
@@ -69,18 +71,11 @@ def capture(snapshot: AnalysisInput, approved: set[str], synthetic_response: dic
             },
         )
 
-    settings = Settings(
-        _env_file=None,
-        database_url="postgresql+psycopg://unused/unused",
-        live_enabled=True,
-        llm_provider="groq",
-        llm_model="qwen/qwen3.8-27b",
-        groq_reasoning_effort="medium",
-        groq_prompt_profile="v3.3-choices-test",
+    provider = HistoricalGroq(
+        groq_prompt_profile=CHOICES,
         groq_test_lookup_sources={snapshot.case_id: tuple(sorted(approved))},
-        llm_api_key=SecretStr("offline-example"),
+        transport=httpx.MockTransport(handle),
     )
-    provider = create_live_provider(settings, transport=httpx.MockTransport(handle))
     prepared = provider.prepare(snapshot)
     result = provider.generate(prepared)
     assert received == [prepared.request] and result.error is None
@@ -196,7 +191,9 @@ def main():
         schema = wire["response_format"]["json_schema"]["schema"]
         assert wire["response_format"]["json_schema"]["strict"] is True
         checks = check_wire_schema(schema, samples)
-        assert not validate_assembly(assembled, snapshot.to_validation_context()).issues
+        context = snapshot.to_validation_context()
+        assert not validate_assembly_v5(assembled, context).issues
+        current = validate_assembly(assembled, context)
         sent_catalogue = json.loads(wire["messages"][1]["content"])["catalog"]
         assert [entry["source_id"] for entry in sent_catalogue if entry["included"]] == [
             source.source_id for source in snapshot.catalog if source.included
@@ -214,7 +211,8 @@ def main():
             "required_fact_keys": list(snapshot.requested_fact_keys),
             "eligible_lookup_choices": choices,
             "schema_checks": checks,
-            "canonical_validation": "pass",
+            "validation_v5": "pass",
+            "current_issues": [issue.code for issue in current.issues],
             "timeline_events_in_example": len(assembled.timeline),
             "request_sha256": json_digest(wire),
         }

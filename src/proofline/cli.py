@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from proofline.application.seed import seed_demo
-from proofline.config import Settings
+from proofline.config import GROQ_PROFILE_ERROR, Settings
 from proofline.persistence.database import open_database
 from proofline.persistence.migrate import SCHEMA_REVISION, schema_is_current, upgrade_database
 from proofline.providers.replay import ReplayCatalog
@@ -31,6 +31,8 @@ def main() -> int:
         fields = sorted(
             {".".join(map(str, item["loc"])) for item in error.errors(include_input=False)}
         )
+        if "groq_prompt_profile" in fields:
+            parser.exit(2, GROQ_PROFILE_ERROR + "\n")
         parser.exit(2, f"Invalid configuration fields: {', '.join(fields)}\n")
     if args.command == "serve":
         if not 1 <= args.port <= 65535:

@@ -28,8 +28,6 @@ from proofline.providers.reviewed_citations import (
 )
 from proofline.validation.timestamps import parse_instant
 
-PROVIDER_SCHEMA_VERSION = "assembly-choices-v1"
-REQUEST_PROFILE = "groq-chat_completions-v33-choices-test-v1"
 INSTRUCTION = (
     "\nFor this test, facts is an object keyed by requested_fact_keys. "
     "Each property contains value and evidence. Use a follow-up action and locator "
@@ -185,7 +183,7 @@ def model_choices(
     approved_source_ids: tuple[str, ...],
     *,
     reply_already_included: bool = False,
-    use_citation_ids: bool = False,
+    citations: CitationCatalogue | None,
     allowed_requirements: tuple[RequirementKey, ...] | None = None,
     reviewed_cancellation_times: tuple[str, ...] = (),
 ) -> ModelChoices:
@@ -214,7 +212,6 @@ def model_choices(
         follow_up |= lookup
     output_fields: dict[str, Any] = {"follow_up": (follow_up, ...)}
     fact_answer: type[BaseModel] = _FactAnswer
-    citations = CitationCatalogue.from_snapshot(snapshot) if use_citation_ids else None
     if citations is not None:
         evidence_field = Field(max_length=0)
         if citations.spans:

@@ -11,12 +11,7 @@ from openai.types.chat import ChatCompletion
 from openai.types.chat.completion_create_params import CompletionCreateParamsNonStreaming
 from pydantic import JsonValue
 
-from proofline.config import (
-    GROQ_CHOICES_PROFILES,
-    GROQ_CITATION_IDS_PROFILE,
-    GROQ_CONFIRMATION_PROFILES,
-    Settings,
-)
+from proofline.config import GROQ_CITATION_IDS_PROFILE, Settings
 from proofline.domain.case_evidence import (
     WITHDRAWAL_PROOF_REQUIREMENTS,
     reviewed_withdrawal_proof_missing,
@@ -36,6 +31,7 @@ from proofline.providers.citation_rule_bindings import (
 from proofline.providers.compatible_sdk import CompatibleAsyncOpenAI
 from proofline.providers.generation import GenerationResult
 from proofline.providers.live import (
+    LivePrompt,
     PreparedLive,
     prepare_live,
     safe_error,
@@ -43,8 +39,6 @@ from proofline.providers.live import (
     storage_safe_result,
 )
 from proofline.providers.model_choices import (
-    PROVIDER_SCHEMA_VERSION,
-    REQUEST_PROFILE,
     compact_choices_schema,
     model_choices,
     restrict_reviewed_offer,
@@ -54,6 +48,49 @@ from proofline.providers.reviewed_citations import ReviewedCitationRules
 from proofline.schema import generated_schema
 
 BASE_URL = "https://api.groq.com/openai/v1"
+
+
+def prepare_chat_request(
+    settings: Settings,
+    prompt: LivePrompt,
+    schema: dict[str, JsonValue],
+    schema_name: str,
+    user_input: str,
+) -> PreparedLive:
+    """Build the strict, single-response SDK payload without sending it."""
+    request: dict[str, JsonValue] = {
+        "model": settings.selected_model,
+        "messages": [
+            {"role": "system", "content": prompt.instructions},
+            {"role": "user", "content": user_input},
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": schema_name,
+                "strict": True,
+                "schema": schema,
+            },
+        },
+        "max_completion_tokens": settings.model_max_output_tokens,
+        "n": 1,
+        "stream": False,
+        "tools": [],
+        "tool_choice": "none",
+    }
+    effort = settings.groq_reasoning_effort
+    if effort is not None:
+        request["reasoning_effort"] = effort
+    prepared = prepare_live(
+        settings,
+        request,
+        schema,
+        api="chat_completions",
+        endpoint=f"{BASE_URL}/chat/completions",
+        prompt=prompt,
+    )
+    prepared.generation_profile["reasoning_effort"] = effort or "provider-default"
+    return prepared
 
 
 class GroqChatCompletionsProvider:
@@ -84,10 +121,19 @@ class GroqChatCompletionsProvider:
                     update={"groq_prompt_profile": GROQ_CITATION_IDS_PROFILE}
                 )
         assembly_schema = generated_schema()
-        choices = None
-        reply = None
-        prompt_profile = settings.groq_prompt_profile
-        use_citation_ids = prompt_profile == GROQ_CITATION_IDS_PROFILE
+        if settings.groq_prompt_profile == "v3.2":
+            prepared = prepare_chat_request(
+                settings,
+                selected_live_prompt(settings),
+                assembly_schema,
+                "assembly_output",
+                canonical_json(input_data.model_dump(mode="json")),
+            )
+            if settings.groq_reasoning_effort is not None:
+                prepared.generation_profile["request_profile"] = "groq-chat_completions-effort-v1"
+            return prepared
+
+        citations = citation_ids.CitationCatalogue.from_snapshot(input_data)
         restrict_requirements = bool(guest_required) or settings.groq_test_case_evidence is not None
         required = guest_required or settings.required_events(input_data)
         reviewed_cancellation_times = (
@@ -102,62 +148,47 @@ class GroqChatCompletionsProvider:
             else ()
         )
         refund = (settings.groq_test_case_evidence or {}).get(input_data.case_id)
-        schema_name = "assembly_output"
-        if prompt_profile in GROQ_CHOICES_PROFILES:
-            approved = (settings.groq_test_lookup_sources or {}).get(input_data.case_id, ())
-            if prompt_profile in GROQ_CONFIRMATION_PROFILES:
-                reply = (settings.groq_test_acceptance_replies or {}).get(input_data.case_id)
-            reply_already_included = reply is not None and reply.matches(input_data)
-            choices = model_choices(
-                input_data,
-                approved,
-                reply_already_included=reply_already_included,
-                use_citation_ids=use_citation_ids,
-                reviewed_cancellation_times=reviewed_cancellation_times,
-                allowed_requirements=(
-                    scoped_requirements(
-                        input_data.requested_fact_keys,
-                        reply_already_included=reply_already_included,
-                    )
-                    if restrict_requirements
-                    else None
-                ),
-            )
-            schema_name = "assembly_citation_ids" if use_citation_ids else "assembly_choices"
-        schema = choices.schema if choices else assembly_schema
+        schema_name = "assembly_citation_ids"
+        approved = (settings.groq_test_lookup_sources or {}).get(input_data.case_id, ())
+        reply = (settings.groq_test_acceptance_replies or {}).get(input_data.case_id)
+        reply_already_included = reply is not None and reply.matches(input_data)
+        choices = model_choices(
+            input_data,
+            approved,
+            reply_already_included=reply_already_included,
+            citations=citations,
+            reviewed_cancellation_times=reviewed_cancellation_times,
+            allowed_requirements=(
+                scoped_requirements(
+                    input_data.requested_fact_keys,
+                    reply_already_included=reply_already_included,
+                )
+                if restrict_requirements
+                else None
+            ),
+        )
         has_reviewed_refund = (
             refund is not None
             and "payment_outcome" in input_data.requested_fact_keys
             and refund.selected_sources(input_data.to_validation_context().sources) is not None
         )
-        if (
-            choices is not None
-            and use_citation_ids
-            and input_data.case_id == "V03"
-            and has_reviewed_refund
-        ):
+        if input_data.case_id == "V03" and has_reviewed_refund:
             # The provider must return three entries; the workflow checks which events they prove.
             choices.schema["properties"]["timeline"]["minItems"] = 3
         offer_quote = None
         compact = False
         source_event_types: tuple[str, ...] = ()
         assemble_evidence = bool(guest_required) or settings.groq_test_assemble_reviewed_evidence
-        if (
-            choices is not None
-            and choices.citations is not None
-            and (restrict_requirements or assemble_evidence)
-        ):
+        if restrict_requirements or assemble_evidence:
             rules = (
                 reviewed_citation_rules(
-                    input_data, choices.citations, required, refund, choices.lookup_source_ids
+                    input_data, citations, required, refund, choices.lookup_source_ids
                 )
                 if restrict_requirements
                 else ReviewedCitationRules()
             )
             if assemble_evidence:
-                release = reviewed_authorization_release(
-                    reviewed_input, choices.citations, required
-                )
+                release = reviewed_authorization_release(reviewed_input, citations, required)
                 if release is not None:
                     if guest_required:
                         release["assemble_payment"] = True
@@ -167,12 +198,12 @@ class GroqChatCompletionsProvider:
                 withdrawal = reviewed_withdrawal_timeline(input_data, rules.get("event_roles", []))
                 if withdrawal:
                     rules["withdrawal_events"] = withdrawal
-                    proof = reviewed_withdrawal_fact(choices.citations, required, withdrawal)
+                    proof = reviewed_withdrawal_fact(citations, required, withdrawal)
                     if proof is not None:
                         rules["withdrawal_fact_evidence"] = proof
                 events = reviewed_source_events(
                     input_data,
-                    choices.citations,
+                    citations,
                     required,
                     refund,
                     rules.get("refund_trace"),
@@ -205,12 +236,12 @@ class GroqChatCompletionsProvider:
                 choices = replace(choices, reviewed_citations=rules)
         prompt = selected_live_prompt(
             settings,
-            has_lookup=bool(choices and choices.lookup_source_ids),
+            has_lookup=bool(choices.lookup_source_ids),
             required_events=required,
             has_reviewed_refund=has_reviewed_refund,
             has_reviewed_cancellation=bool(reviewed_cancellation_times),
         )
-        if input_data.case_id == "V02" and use_citation_ids and restrict_requirements:
+        if input_data.case_id == "V02" and restrict_requirements:
             sent = [mark for mark in required if mark.identity[:2] == ("customer_replied", "sent")]
             received = [
                 mark
@@ -230,7 +261,7 @@ class GroqChatCompletionsProvider:
                     prompt_version=prompt.prompt_version + "-support-form-timing-v2",
                     instructions=prompt.instructions + guidance,
                 )
-        elif input_data.case_id == "V03" and use_citation_ids and has_reviewed_refund:
+        elif input_data.case_id == "V03" and has_reviewed_refund:
             prompt = replace(
                 prompt,
                 prompt_version=prompt.prompt_version.removesuffix("-refund-evidence-v1")
@@ -273,87 +304,40 @@ class GroqChatCompletionsProvider:
                     )
                 ),
             )
-        user_input = (
-            choices.input_json if choices else canonical_json(input_data.model_dump(mode="json"))
+        prepared = prepare_chat_request(
+            settings, prompt, choices.schema, schema_name, choices.input_json
         )
-        request: dict[str, JsonValue] = {
-            "model": settings.selected_model,
-            "messages": [
-                {"role": "system", "content": prompt.instructions},
-                {"role": "user", "content": user_input},
-            ],
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {
-                    "name": schema_name,
-                    "strict": True,
-                    "schema": schema,
-                },
-            },
-            "max_completion_tokens": settings.model_max_output_tokens,
-            "n": 1,
-            "stream": False,
-            "tools": [],
-            "tool_choice": "none",
-        }
-        effort = settings.groq_reasoning_effort
-        if effort is not None:
-            request["reasoning_effort"] = effort
-        prepared = prepare_live(
-            settings,
-            request,
-            schema,
-            api="chat_completions",
-            endpoint=f"{BASE_URL}/chat/completions",
-            prompt=prompt,
-        )
-        prepared.generation_profile["reasoning_effort"] = effort or "provider-default"
         if required:
             prepared.generation_profile["reviewed_timeline_events"] = len(required)
-        if choices:
-            prepared.generation_profile.update(
-                request_profile=REQUEST_PROFILE,
-                provider_schema_version=PROVIDER_SCHEMA_VERSION,
-                assembly_schema_sha256=json_digest(assembly_schema),
-                provider_lookup_source_ids=list(choices.lookup_source_ids),
+        prepared.generation_profile.update(
+            request_profile=(
+                citation_ids.REQUEST_PROFILE + "-case-evidence-v1"
+                if restrict_requirements
+                else citation_ids.REQUEST_PROFILE
+            ),
+            provider_schema_version=(
+                citation_ids.COMPACT_PROVIDER_SCHEMA_VERSION
+                if compact
+                else citation_ids.PROVIDER_SCHEMA_VERSION
+            ),
+            assembly_schema_sha256=json_digest(assembly_schema),
+            provider_lookup_source_ids=list(choices.lookup_source_ids),
+            provider_covered_requirements=(
+                ["original_acceptance_reply"] if reply_already_included else []
+            ),
+            provider_citation_catalogue_sha256=json_digest(citations.lines),
+            provider_citation_count=len(citations.spans),
+            canonical_timeline_order=citation_ids.CANONICAL_TIMELINE_ORDER,
+        )
+        if reply_already_included and reply is not None:
+            prepared.generation_profile["provider_reply_evidence"] = reply.model_dump(
+                mode="json", exclude={"fragment", "event_evidence"}
             )
-            if prompt_profile in GROQ_CONFIRMATION_PROFILES:
-                prepared.generation_profile.update(
-                    request_profile="groq-chat_completions-v33-confirmations-test-v1",
-                    provider_covered_requirements=(
-                        ["original_acceptance_reply"] if choices.reply_already_included else []
-                    ),
-                )
-                if choices.reply_already_included and reply is not None:
-                    prepared.generation_profile["provider_reply_evidence"] = reply.model_dump(
-                        mode="json", exclude={"fragment", "event_evidence"}
-                    )
-            if choices.citations is not None:
-                prepared.generation_profile.update(
-                    request_profile=(
-                        citation_ids.REQUEST_PROFILE + "-case-evidence-v1"
-                        if restrict_requirements
-                        else citation_ids.REQUEST_PROFILE
-                    ),
-                    provider_schema_version=(
-                        citation_ids.COMPACT_PROVIDER_SCHEMA_VERSION
-                        if compact
-                        else citation_ids.PROVIDER_SCHEMA_VERSION
-                    ),
-                    provider_citation_catalogue_sha256=json_digest(choices.citations.lines),
-                    provider_citation_count=len(choices.citations.spans),
-                    canonical_timeline_order=citation_ids.CANONICAL_TIMELINE_ORDER,
-                )
-                if choices.reviewed_citations:
-                    prepared.generation_profile["reviewed_citation_rules_v1"] = cast(
-                        JsonValue, choices.reviewed_citations
-                    )
-            return replace(prepared, decode_output=choices.decode)
-        if prompt_profile == "v3.3-test":
-            prepared.generation_profile["request_profile"] = "groq-chat_completions-v33-test-v1"
-        elif effort is not None:
-            prepared.generation_profile["request_profile"] = "groq-chat_completions-effort-v1"
-        return prepared
+        if choices.reviewed_citations:
+            prepared.generation_profile["reviewed_citation_rules_v1"] = cast(
+                JsonValue, choices.reviewed_citations
+            )
+        return replace(prepared, decode_output=choices.decode)
 
     def generate(self, prepared: PreparedLive) -> GenerationResult:
         return asyncio.run(self._generate(prepared))

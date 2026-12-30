@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pydantic import SecretStr
+from evals.groq_profiles import HistoricalGroq
 
 from proofline.config import Settings
 from proofline.domain.inputs import AnalysisInput, json_digest
@@ -176,17 +176,7 @@ def test_choices_archive_preserves_raw_map_and_validates_converted_card(tmp_path
     ledger["attempts"] = [a for a in ledger["attempts"] if a["condition"] == "full-V04"]
     run_data = json.loads((source / "full-V04/run.json").read_text(encoding="utf-8"))
     proposal = json.loads((source / "full-V04/proposal.json").read_text(encoding="utf-8"))
-    settings = Settings(
-        _env_file=None,
-        database_url="postgresql+psycopg://unused/unused",
-        live_enabled=True,
-        llm_provider="groq",
-        llm_model="qwen/qwen3.8-27b",
-        groq_reasoning_effort="medium",
-        groq_prompt_profile="v3.3-choices-test",
-        llm_api_key=SecretStr("prepare-only"),
-    )
-    prepared = create_live_provider(settings).prepare(
+    prepared = HistoricalGroq(groq_prompt_profile="v3.3-choices-test").prepare(
         AnalysisInput.model_validate_json(json.dumps(run_data["snapshot"]))
     )
     run_data["generation_profile"].update(prepared.generation_profile)

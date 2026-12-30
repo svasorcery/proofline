@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import httpx
 import pytest
+from evals.groq_profiles import HistoricalGroq
 from pydantic import SecretStr, TypeAdapter, ValidationError
 
 from proofline.application.state import record_validation
@@ -98,7 +99,11 @@ def sdk_exchange(case, raw, **updates):
             },
         )
 
-    provider = create_live_provider(settings(**updates), transport=httpx.MockTransport(handle))
+    transport = httpx.MockTransport(handle)
+    if updates["groq_prompt_profile"] == "v3.3-citation-ids-test":
+        provider = create_live_provider(settings(**updates), transport=transport)
+    else:
+        provider = HistoricalGroq(transport=transport, **updates)
     prepared = provider.prepare(case)
     result = provider.generate(prepared)
     assert calls == [prepared.request] and result.raw_output == raw and result.error is None
@@ -193,8 +198,8 @@ def test_stale_or_absent_evidence_does_not_hide_the_question(changed):
 
 def test_confirmation_binding_cannot_affect_previous_profiles():
     case, raw, binding = v04_binding()
-    with pytest.raises(ValidationError, match="GROQ_TEST_ACCEPTANCE_REPLIES"):
-        settings(
+    with pytest.raises(ValueError, match="GROQ_TEST_ACCEPTANCE_REPLIES"):
+        HistoricalGroq(
             groq_prompt_profile="v3.3-choices-test", groq_test_acceptance_replies={"V04": binding}
         )
     request, _, result = sdk_exchange(case, raw, groq_prompt_profile="v3.3-choices-test")
@@ -256,7 +261,7 @@ def test_v04_event_citations_are_checked_only_with_current_test_profile_marks(
         settings()
         if variant == "v32"
         else settings(
-            groq_prompt_profile="v3.3-confirmations-test",
+            groq_prompt_profile="v3.3-citation-ids-test",
             groq_test_acceptance_replies={"V04": binding},
         )
     )

@@ -127,24 +127,18 @@ def test_groq_reasoning_effort_rejects_values_outside_the_profile(monkeypatch, v
         Settings(_env_file=None, database_url="postgresql+psycopg://localhost/proofline")
 
 
-@pytest.mark.parametrize(
-    "provider,model,effort",
-    [
-        ("openai", "qwen/qwen3.8-27b", "medium"),
-        ("groq", "another-model", "medium"),
-        ("groq", "qwen/qwen3.8-27b", None),
-        ("groq", "qwen/qwen3.8-27b", "none"),
-    ],
-)
-def test_v33_test_requires_the_controlled_qwen_configuration(monkeypatch, provider, model, effort):
-    monkeypatch.setenv("GROQ_PROMPT_PROFILE", "v3.3-test")
+@pytest.mark.parametrize("profile", ["v3.3-test", "v3.3-choices-test", "v3.3-confirmations-test"])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_archived_groq_profiles_never_select_a_runtime_provider(monkeypatch, profile, enabled):
+    monkeypatch.setenv("GROQ_PROMPT_PROFILE", profile)
     with pytest.raises(ValidationError, match="GROQ_PROMPT_PROFILE"):
         Settings(
             _env_file=None,
             database_url="postgresql+psycopg://localhost/proofline",
-            llm_provider=provider,
-            llm_model=model,
-            groq_reasoning_effort=effort,
+            live_enabled=enabled,
+            llm_provider="groq",
+            llm_model="qwen/qwen3.8-27b",
+            groq_reasoning_effort="medium",
         )
 
 

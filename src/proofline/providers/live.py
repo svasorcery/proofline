@@ -49,28 +49,15 @@ class LivePrompt:
 
 
 _DEFAULT_PROMPT = LivePrompt(PROMPT_VERSION, POLICY_VERSION, POLICY, INSTRUCTIONS)
-_GROQ_TEST_PROMPT = LivePrompt(
-    live_prompt_v33.PROMPT_VERSION,
+_GROQ_CITATION_IDS_PROMPT = LivePrompt(
+    live_prompt_v33.PROMPT_VERSION + "-choices-v1-confirmations-example-v1-citation-ids-v1",
     live_prompt_v33.POLICY_VERSION,
     live_prompt_v33.POLICY,
-    INSTRUCTIONS.removesuffix(POLICY) + live_prompt_v33.POLICY,
-)
-_GROQ_CHOICES_PROMPT = LivePrompt(
-    live_prompt_v33.PROMPT_VERSION + "-choices-v1",
-    live_prompt_v33.POLICY_VERSION,
-    live_prompt_v33.POLICY,
-    _GROQ_TEST_PROMPT.instructions + CHOICES_INSTRUCTION,
-)
-_GROQ_CONFIRMATIONS_PROMPT = replace(
-    _GROQ_CHOICES_PROMPT,
-    prompt_version=_GROQ_CHOICES_PROMPT.prompt_version + "-confirmations-example-v1",
-    instructions=_GROQ_CHOICES_PROMPT.instructions
-    + live_prompt_v33.SINGLE_DOCUMENT_TIMELINE_EXAMPLE,
-)
-_GROQ_CITATION_IDS_PROMPT = replace(
-    _GROQ_CONFIRMATIONS_PROMPT,
-    prompt_version=_GROQ_CONFIRMATIONS_PROMPT.prompt_version + "-citation-ids-v1",
-    instructions=_GROQ_CONFIRMATIONS_PROMPT.instructions + CITATION_IDS_INSTRUCTION,
+    INSTRUCTIONS.removesuffix(POLICY)
+    + live_prompt_v33.POLICY
+    + CHOICES_INSTRUCTION
+    + live_prompt_v33.SINGLE_DOCUMENT_TIMELINE_EXAMPLE
+    + CITATION_IDS_INSTRUCTION,
 )
 _GROQ_REVIEWED_TIMELINE_PROMPT = replace(
     _GROQ_CITATION_IDS_PROMPT,
@@ -90,57 +77,46 @@ def selected_live_prompt(
     has_reviewed_refund: bool = False,
     has_reviewed_cancellation: bool = False,
 ) -> LivePrompt:
-    if settings.llm_provider == "groq":
-        if settings.groq_prompt_profile == GROQ_CITATION_IDS_PROFILE:
-            prompt = (
-                _GROQ_REVIEWED_TIMELINE_PROMPT
-                if required_events and not has_lookup
-                else _GROQ_CITATION_IDS_PROMPT
-            )
-            if has_lookup:
-                documented_events = bool(required_events)
-                prompt = replace(
-                    prompt,
-                    prompt_version=(
-                        prompt.prompt_version
-                        + (
-                            "-lookup-example-receipt-v1"
-                            if documented_events
-                            else "-lookup-example-v1"
-                        )
-                    ),
-                    instructions=(
-                        prompt.instructions
-                        + LOOKUP_EXAMPLE
-                        + (LOOKUP_RECEIPT_GUIDANCE if documented_events else "")
-                    ),
-                )
-            if any(mark.event_type == "authorization_released" for mark in required_events):
-                prompt = replace(
-                    prompt,
-                    prompt_version=prompt.prompt_version + "-bank-operations-v1",
-                    instructions=prompt.instructions + BANK_OPERATIONS_GUIDANCE,
-                )
-            if has_reviewed_refund:
-                prompt = replace(
-                    prompt,
-                    prompt_version=prompt.prompt_version + "-refund-evidence-v1",
-                    instructions=prompt.instructions + REFUND_EVIDENCE_GUIDANCE,
-                )
-            if has_reviewed_cancellation:
-                prompt = replace(
-                    prompt,
-                    prompt_version=prompt.prompt_version + "-cancellation-notice-v2",
-                    instructions=prompt.instructions + CANCELLATION_NOTICE_GUIDANCE,
-                )
-            return prompt
-        if settings.groq_prompt_profile == "v3.3-confirmations-test":
-            return _GROQ_CONFIRMATIONS_PROMPT
-        if settings.groq_prompt_profile == "v3.3-choices-test":
-            return _GROQ_CHOICES_PROMPT
-        if settings.groq_prompt_profile == "v3.3-test":
-            return _GROQ_TEST_PROMPT
-    return _DEFAULT_PROMPT
+    if settings.llm_provider != "groq" or settings.groq_prompt_profile != GROQ_CITATION_IDS_PROFILE:
+        return _DEFAULT_PROMPT
+    prompt = (
+        _GROQ_REVIEWED_TIMELINE_PROMPT
+        if required_events and not has_lookup
+        else _GROQ_CITATION_IDS_PROMPT
+    )
+    if has_lookup:
+        documented_events = bool(required_events)
+        prompt = replace(
+            prompt,
+            prompt_version=(
+                prompt.prompt_version
+                + ("-lookup-example-receipt-v1" if documented_events else "-lookup-example-v1")
+            ),
+            instructions=(
+                prompt.instructions
+                + LOOKUP_EXAMPLE
+                + (LOOKUP_RECEIPT_GUIDANCE if documented_events else "")
+            ),
+        )
+    if any(mark.event_type == "authorization_released" for mark in required_events):
+        prompt = replace(
+            prompt,
+            prompt_version=prompt.prompt_version + "-bank-operations-v1",
+            instructions=prompt.instructions + BANK_OPERATIONS_GUIDANCE,
+        )
+    if has_reviewed_refund:
+        prompt = replace(
+            prompt,
+            prompt_version=prompt.prompt_version + "-refund-evidence-v1",
+            instructions=prompt.instructions + REFUND_EVIDENCE_GUIDANCE,
+        )
+    if has_reviewed_cancellation:
+        prompt = replace(
+            prompt,
+            prompt_version=prompt.prompt_version + "-cancellation-notice-v2",
+            instructions=prompt.instructions + CANCELLATION_NOTICE_GUIDANCE,
+        )
+    return prompt
 
 
 class LiveProvider(Protocol):

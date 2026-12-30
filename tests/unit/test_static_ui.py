@@ -86,10 +86,10 @@ def test_ui_directory_can_be_configured_from_environment(monkeypatch: pytest.Mon
     assert settings.ui_dir == Path("/custom/ui")
 
 
-def test_capabilities_identifies_v33_in_the_isolated_profile(
+def test_capabilities_identifies_the_citation_id_profile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("GROQ_PROMPT_PROFILE", "v3.3-test")
+    monkeypatch.setenv("GROQ_PROMPT_PROFILE", "v3.3-citation-ids-test")
     app = create_app(
         Settings(
             _env_file=None,
@@ -105,7 +105,11 @@ def test_capabilities_identifies_v33_in_the_isolated_profile(
         caps = TestClient(app).get("/api/v1/capabilities").json()
         assert caps["live_available"] is False and caps["default_mode"] == "replay"
         assert caps["live_profile"]["policy_version"] == "proofline-policy-v3.3-candidate-1"
-        assert caps["live_profile"]["prompt_version"] == "proofline-responses-prompt-v3-candidate-1"
+        assert (
+            caps["live_profile"]["prompt_version"]
+            == "proofline-responses-prompt-v3-candidate-1-choices-v1"
+            "-confirmations-example-v1-citation-ids-v1"
+        )
         assert caps["live_profile"]["schema_version"] == "assembly-output-v1"
     finally:
         app.state.service.database.dispose()
