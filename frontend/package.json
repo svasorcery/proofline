@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "private": true,
   "overrides": {
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.25"
   },
   "type": "module",
   "engines": {
